@@ -25,6 +25,7 @@
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -131,7 +132,7 @@ html.dark .toc-scrollbar::-webkit-scrollbar-thumb:hover,
   font-family: var(--font-mono);
   overflow-wrap: break-word;
   word-break: break-word;
-  box-decoration-break: clone;
+  /* box-decoration-break: clone; */
   -webkit-box-decoration-break: clone;
   @apply inline px-1.5 py-0.5 mx-0.5 text-[0.88em] font-medium rounded-md bg-pink-50 text-pink-600 border border-pink-200/80 dark:bg-pink-950/30 dark:text-pink-300 dark:border-pink-900/50 select-all;
 }
@@ -153,8 +154,8 @@ html.dark .toc-scrollbar::-webkit-scrollbar-thumb:hover,
   @apply my-4 ml-6 list-decimal space-y-2 text-[15.5px] text-zinc-700 dark:text-zinc-300;
 }
 
-.markdown-content li > ul,
-.markdown-content li > ol {
+.markdown-content li>ul,
+.markdown-content li>ol {
   @apply my-1 ml-5 space-y-1;
 }
 
@@ -179,6 +180,14 @@ html.dark .toc-scrollbar::-webkit-scrollbar-thumb:hover,
 
 .markdown-content th {
   @apply px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 bg-zinc-100/90 dark:bg-zinc-800/90;
+}
+
+/* Table Header & Cell Inline Code - Keep as an unbroken atomic unit */
+.markdown-content th code:not(pre code),
+.markdown-content td code:not(pre code) {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .markdown-content td {
@@ -221,7 +230,8 @@ html.dark .toc-scrollbar::-webkit-scrollbar-thumb:hover,
 .hljs-built_in,
 .hljs-name,
 .hljs-tag {
-  color: #c084fc; /* purple-400 */
+  color: #c084fc;
+  /* purple-400 */
 }
 
 .hljs-string,
@@ -233,34 +243,40 @@ html.dark .toc-scrollbar::-webkit-scrollbar-thumb:hover,
 .hljs-template-variable,
 .hljs-type,
 .hljs-addition {
-  color: #86efac; /* emerald-300 */
+  color: #86efac;
+  /* emerald-300 */
 }
 
 .hljs-comment,
 .hljs-quote,
 .hljs-deletion,
 .hljs-meta {
-  color: #64748b; /* slate-500 */
+  color: #64748b;
+  /* slate-500 */
   font-style: italic;
 }
 
 .hljs-number,
 .hljs-regexp,
 .hljs-link {
-  color: #fca5a5; /* red-300 */
+  color: #fca5a5;
+  /* red-300 */
 }
 
 .hljs-variable,
 .hljs-params {
-  color: #93c5fd; /* blue-300 */
+  color: #93c5fd;
+  /* blue-300 */
 }
 
 .hljs-function {
-  color: #38bdf8; /* sky-400 */
+  color: #38bdf8;
+  /* sky-400 */
 }
 
 .hljs-attr {
-  color: #fdba74; /* orange-300 */
+  color: #fdba74;
+  /* orange-300 */
 }
 
 /* ==========================================================================

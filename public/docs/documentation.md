@@ -200,6 +200,7 @@ Tabel Markdown dilengkapi dengan container responsif *horizontal-scroll* dan gar
 
 | Komponen / Fitur | Developer Mode (`/#/:slug`) | User Reading Mode (`/#/read/:slug`) | Keterangan |
 | :--- | :---: | :---: | :--- |
+| **Documentation Page** | `/#/:slug` | `/#/read/:slug` | Halaman utama tampilan pembaca |
 | **Konten Markdown** | ✅ Aktif | ✅ Aktif | Rendering penuh teks, tabel, dan gambar |
 | **Daftar Isi (TOC)** | ✅ Aktif | ✅ Aktif | Navigasi heading dengan ScrollSpy |
 | **Ganti Tema (Theme)** | ✅ Aktif | ✅ Aktif | Pilihan mode Terang / Gelap |
