@@ -6,7 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" />
-    <meta name="description" content="System Documentation Viewer" />
+    <meta name="description" content="Mini Markdown Renderer & Documentation Viewer" />
     <title>Documentation Viewer</title>
   </head>
   <body class="min-h-screen flex flex-col bg-zinc-50 text-zinc-800 dark:bg-[#0f1117] dark:text-zinc-200 antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
@@ -20,22 +20,31 @@
     <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 dark:bg-[#0f1117]/80 border-b border-zinc-200/80 dark:border-zinc-800/80 transition-colors">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         
-        <!-- Brand Logo & Name -->
-        <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md shadow-indigo-500/20 tracking-wider" id="navbar-logo-text">
+        <!-- Brand Logo & Home Navigation -->
+        <a href="#/" data-nav-link data-slug="" class="flex items-center space-x-3 group cursor-pointer" aria-label="Go to Documentation Hub">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md shadow-indigo-500/20 tracking-wider group-hover:scale-105 transition-transform" id="navbar-logo-text">
             DOCS
           </div>
           <div class="flex flex-col">
-            <span class="font-bold text-base tracking-tight text-zinc-900 dark:text-white leading-tight" id="navbar-brand-name">DocViewer</span>
+            <span class="font-bold text-base tracking-tight text-zinc-900 dark:text-white leading-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors" id="navbar-brand-name">DocViewer</span>
             <span class="text-xs text-zinc-500 dark:text-zinc-400 font-normal leading-tight hidden sm:inline" id="navbar-brand-tagline">Mini Markdown Renderer</span>
           </div>
-        </div>
+        </a>
 
         <!-- Navbar Actions -->
         <div class="flex items-center space-x-2 sm:space-x-3">
           
+          <!-- Back to All Docs Button (Visible when inside a document) -->
+          <a id="nav-back-home-btn" href="#/" data-nav-link data-slug="" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 transition-all flex items-center space-x-1.5 border border-zinc-200/60 dark:border-zinc-700/60">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            <span class="hidden sm:inline">Semua Dokumen</span>
+            <span class="sm:hidden">Semua</span>
+          </a>
+
           <!-- Mobile TOC Button -->
-          <button id="mobile-toc-toggle-btn" class="lg:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center space-x-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-800" aria-label="Toggle Table of Contents">
+          <button id="mobile-toc-toggle-btn" class="hidden p-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center space-x-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-800" aria-label="Toggle Table of Contents">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
             </svg>
@@ -43,7 +52,7 @@
           </button>
 
           <!-- Theme Toggle (Light / Dark) -->
-          <button data-theme-toggle class="p-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-800/80 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50" aria-label="Toggle Theme">
+          <button data-theme-toggle class="p-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-800/80 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer" aria-label="Toggle Theme">
             <!-- Sun Icon (shown in dark mode) -->
             <svg class="theme-icon-light hidden w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -65,8 +74,8 @@
         <!-- Center / Main Reading Area -->
         <main class="w-full max-w-3xl min-w-0">
           
-          <!-- Document Header Metadata -->
-          <header class="mb-10 pb-8 border-b border-zinc-200 dark:border-zinc-800">
+          <!-- Document Header Metadata (Shown only when viewing a document) -->
+          <header id="doc-header-metadata" class="hidden mb-10 pb-8 border-b border-zinc-200 dark:border-zinc-800">
             <div class="flex items-center space-x-2 mb-3">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
                 Dokumentasi
@@ -119,7 +128,7 @@
           </header>
 
           <!-- Loading State Skeleton -->
-          <div id="loading-state" class="space-y-6 animate-pulse py-4">
+          <div id="loading-state" class="hidden space-y-6 animate-pulse py-4">
             <div class="h-6 bg-zinc-200 dark:bg-zinc-800 rounded-md w-3/4"></div>
             <div class="space-y-3">
               <div class="h-4 bg-zinc-200 dark:bg-zinc-800 rounded-md w-full"></div>
@@ -143,22 +152,25 @@
               <div>
                 <h3 class="font-bold text-base text-red-800 dark:text-red-200">Gagal Memuat Dokumentasi</h3>
                 <p id="error-message" class="mt-1 text-sm text-red-700 dark:text-red-400 leading-relaxed"></p>
-                <div class="mt-4">
-                  <button onclick="window.location.reload()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold transition-colors shadow-sm">
+                <div class="mt-4 flex items-center space-x-3">
+                  <button onclick="window.location.reload()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-sm cursor-pointer">
                     Coba Muat Ulang
                   </button>
+                  <a href="#/" data-nav-link data-slug="" class="px-4 py-2 bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-xl text-xs font-semibold transition-colors">
+                    Ke Daftar Dokumen
+                  </a>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Markdown Content Render Target -->
+          <!-- Markdown Content / View Render Target -->
           <article id="markdown-content" class="markdown-content"></article>
 
         </main>
 
         <!-- Right Sticky Sidebar / Table of Contents (Desktop) -->
-        <aside class="hidden lg:block w-64 flex-shrink-0">
+        <aside id="toc-sidebar" class="hidden lg:block w-64 flex-shrink-0">
           <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 pb-8">
             <div class="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-200 mb-4 select-none">
               <svg class="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -188,7 +200,7 @@
             </svg>
             <span>Daftar Isi</span>
           </div>
-          <button id="mobile-toc-close-btn" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" aria-label="Close table of contents">
+          <button id="mobile-toc-close-btn" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer" aria-label="Close table of contents">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -200,7 +212,7 @@
     </div>
 
     <!-- Floating Back-to-Top Button -->
-    <button id="back-to-top" class="fixed bottom-6 right-6 z-30 p-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/25 transition-all duration-300 opacity-0 pointer-events-none translate-y-4 focus:outline-none focus:ring-2 focus:ring-indigo-500/50" aria-label="Back to top" title="Kembali ke atas">
+    <button id="back-to-top" class="fixed bottom-6 right-6 z-30 p-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/25 transition-all duration-300 opacity-0 pointer-events-none translate-y-4 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer" aria-label="Back to top" title="Kembali ke atas">
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
         <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
       </svg>
@@ -209,7 +221,7 @@
     <!-- Footer -->
     <footer class="mt-auto border-t border-zinc-200/80 dark:border-zinc-800/80 py-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
       <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p>© 2026 Mini Markdown Renderer. Static documentation viewer.</p>
+        <p>© 2026 Mini Markdown Renderer. Multi-document documentation engine.</p>
         <p class="text-[11px] text-zinc-400 dark:text-zinc-600">Built with Vite, Tailwind CSS &amp; Marked</p>
       </div>
     </footer>

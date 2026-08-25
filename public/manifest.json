@@ -1,0 +1,46 @@
+{
+  "siteTitle": "DocsViewer",
+  "siteDescription": "Mini Markdown Renderer & Documentation Viewer",
+  "documents": [
+    {
+      "slug": "update-dashboard",
+      "file": "./docs/update-dashboard.md",
+      "title": "Update Dashboard & Real-time Metrics",
+      "description": "Perombakan antarmuka dashboard analitik, metrik performa real-time, dan optimasi query data.",
+      "date": "25 Agustus 2026",
+      "version": "v2.4.0",
+      "author": "Frontend & Analytics Team",
+      "category": "Dashboard"
+    },
+    {
+      "slug": "update-login",
+      "file": "./docs/update-login.md",
+      "title": "Pembaruan Alur Autentikasi & Keamanan",
+      "description": "Transisi dari session-based auth menuju JWT dengan Refresh Token Rotation dan Two-Factor Authentication (2FA).",
+      "date": "20 Agustus 2026",
+      "version": "v2.3.0",
+      "author": "Security Team",
+      "category": "Security"
+    },
+    {
+      "slug": "update-payment",
+      "file": "./docs/update-payment.md",
+      "title": "Integrasi Gateway Pembayaran & Webhook",
+      "description": "Panduan integrasi saluran pembayaran otomatis (QRIS, VA, E-Wallet) dan verifikasi signature webhook.",
+      "date": "15 Agustus 2026",
+      "version": "v2.2.0",
+      "author": "Payment & Backend Team",
+      "category": "Billing"
+    },
+    {
+      "slug": "documentation",
+      "file": "./docs/documentation.md",
+      "title": "System Update & Technical Guide",
+      "description": "Dokumentasi teknis menyeluruh, checklist penerapan sistem, dan panduan konfigurasi lingkungan server.",
+      "date": "25 Agustus 2026",
+      "version": "v2.4.0",
+      "author": "Core Engineering Team",
+      "category": "General"
+    }
+  ]
+}
