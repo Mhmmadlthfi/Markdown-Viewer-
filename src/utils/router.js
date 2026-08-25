@@ -89,3 +89,34 @@ export function navigateTo(target = '', replace = false) {
 
   window.dispatchEvent(new CustomEvent('app:routechange', { detail: getCurrentRoute() }));
 }
+
+/**
+ * Constructs an absolute User Reading Mode URL based on the current deployed base path.
+ * Works seamlessly on localhost, subdirectories, GitHub Pages, Netlify, and custom domains.
+ */
+export function getAbsoluteReadingUrl(slug) {
+  const cleanSlug = slug.replace(/^#\/?/, '').replace(/^\/+|\/+$/g, '');
+  const origin = window.location.origin;
+  let pathname = window.location.pathname.replace(/\/index\.html$/i, '');
+
+  if (!pathname.endsWith('/')) {
+    pathname += '/';
+  }
+
+  return `${origin}${pathname}#/read/${cleanSlug}`;
+}
+
+/**
+ * Constructs an absolute Developer Mode URL.
+ */
+export function getAbsoluteDeveloperUrl(slug) {
+  const cleanSlug = slug.replace(/^#\/?/, '').replace(/^\/+|\/+$/g, '');
+  const origin = window.location.origin;
+  let pathname = window.location.pathname.replace(/\/index\.html$/i, '');
+
+  if (!pathname.endsWith('/')) {
+    pathname += '/';
+  }
+
+  return `${origin}${pathname}#/${cleanSlug}`;
+}
