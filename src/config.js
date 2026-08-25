@@ -16,9 +16,9 @@ export const docConfig = {
 
   // Branding
   brand: {
-    name: 'DocViewer',
-    tagline: 'Mini Markdown Renderer',
-    logoText: 'DOCS',
+    name: 'MDViewer',
+    tagline: 'Markdown Renderer',
+    logoText: 'MDV',
   },
 
   // Feature toggles

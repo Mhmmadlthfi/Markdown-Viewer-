@@ -1,148 +1,269 @@
-# System Update v2.4.0
+# Panduan Lengkap & Showcase Markdown Renderer
 
-Dokumentasi resmi pembaruan sistem, panduan migrasi konfigurasi, serta instruksi teknis untuk tim operasional dan pengguna.
+Dokumen ini berfungsi sebagai **showcase tipografi**, **panduan sintaksis**, dan **alat uji fungsionalitas visual** bagi aplikasi *Documentation Viewer*. Seluruh elemen Markdown di bawah ini dirender secara dinamis menggunakan mesin *Marked.js*, *Highlight.js* dengan font **Source Code Pro**, serta sistem sanitasi *DOMPurify* yang aman dari serangan XSS.
 
 ---
 
-## Ringkasan Perubahan
+## 1. Tipografi Paragraf & Format Teks
 
-Pembaruan versi **v2.4.0** mencakup peningkatan performa query database, perombakan dashboard analitik, dan penambahan sistem notifikasi webhook otomatis.
+Paragraf teks dirancang dengan tinggi baris (*line-height*) yang proporsional dan kontras warna yang nyaman untuk pembacaan jangka panjang, baik dalam mode terang (*Light Mode*) maupun mode gelap (*Dark Mode*).
+
+Berikut adalah contoh paragraf umum yang memadukan berbagai gaya pemformatan teks:
+
+Pemformatan teks dasar mencakup teks **tebal (bold)** untuk menegaskan informasi krusial, teks *miring (italic)* untuk istilah teknis atau penekanan halus, serta kombinasi ***tebal dan miring (bold italic)*** untuk frasa yang memerlukan perhatian khusus. Anda juga dapat menyematkan kode sebaris (*inline code*) seperti `const status = "active";` di dalam aliran kalimat secara natural.
+
+Tautan luar dapat disematkan secara langsung, seperti tautan menuju [Dokumentasi Resmi Markdown](https://www.markdownguide.org) atau repositori [GitHub Pengembang](https://github.com/Mhmmadlthfi).
+
+---
+
+## 2. Struktur Heading & Hirarki Dokumen
+
+Heading digunakan untuk menstrukturkan hierarki dokumen dan secara otomatis dipetakan ke dalam bilah **Daftar Isi (Table of Contents)** di sisi kanan:
+
+# Heading 1 — Judul Utama Bagian
+Dokumentasi tingkat pertama untuk bab besar.
+
+## Heading 2 — Sub-bab Pembahasan
+Digunakan untuk topik utama di dalam sebuah bab.
+
+### Heading 3 — Bagian Spesifik
+Menjelaskan rincian teknis dari sub-bab.
+
+#### Heading 4 — Rincian Sub-komponen
+Tingkat heading terdalam untuk detail implementasi kecil.
+
+---
+
+## 3. Daftar (Lists)
+
+### Daftar Tidak Berurutan (Unordered List)
+- Frontend Framework: React dengan arsitektur komponen deklaratif.
+- Build Engine: Vite dengan Hot Module Replacement (HMR) berkecepatan tinggi.
+- Desain Antarmuka: Tailwind CSS v4 dengan dukungan native Dark Mode.
+- Parser Markdown: Marked.js dengan ekstensi custom callout & sanitizer.
+
+### Daftar Berurutan (Ordered List)
+1. Kloning repositori atau unduh source code proyek ke komputer lokal.
+2. Jalankan perintah `npm install` untuk mengunduh dependensi.
+3. Jalankan `npm run dev` untuk memulai development server lokal.
+4. Buka browser pada alamat `http://localhost:3000/#/documentation`.
+
+### Daftar Bersarang (Nested List)
+- Arsitektur Aplikasi
+  - Halaman Antarmuka (Pages)
+    - `HomePage.jsx` — Katalog dokumentasi dengan layout lebar.
+    - `DocumentationPage.jsx` — Tampilan membaca dengan layout fokus.
+    - `AdminPage.jsx` — Manajemen dokumen lokal (*development only*).
+  - Utilitas Inti (Utils)
+    - `markdown.js` — Konfigurasi renderer dan sanitasi.
+    - `router.js` — Client-side hash router dan link generator.
+
+---
+
+## 4. Kotak Peringatan & Pemberitahuan (Callouts)
+
+Sistem ini mendukung 5 jenis GitHub-style Callout untuk menyorot informasi penting:
 
 > [!NOTE]
-> Semua penyesuaian ini dirancang agar kompatibel dengan sistem terdahulu (*backward-compatible*) tanpa memerlukan migrasi data manual.
-
-### Fitur Utama
-- **High-throughput API Gateway**: Optimasi caching Redis dengan efisiensi memori hingga 40%.
-- **Modern Dashboard UI**: Tampilan visual baru dengan metrik real-time.
-- **Automated Alerts**: Notifikasi instan via webhook Discord, Slack, dan WhatsApp.
-
----
-
-## Petunjuk Penting
-
-Harap perhatikan beberapa poin kritikal berikut sebelum menjalankan pembaruan:
-
-> [!IMPORTANT]
-> Pastikan telah melakukan backup database staging dan production sebelum menerapkan variabel lingkungan baru.
-
-> [!WARNING]
-> Jangan membagikan file `.env` atau `API_SECRET_KEY` ke repository publik atau channel komunikasi yang tidak terenkripsi.
+> **Catatan:** Ini adalah callout tipe *NOTE* yang digunakan untuk memberikan konteks latar belakang atau penjelasan tambahan yang relevan.
 
 > [!TIP]
-> Anda dapat memanfaatkan mode *dry-run* dengan parameter `--simulate` untuk menguji script migrasi tanpa mengubah data database.
+> **Tips:** Gunakan pintasan keyboard `Ctrl + P` atau `Cmd + P` untuk mencetak dokumen dalam format lembar cetak (*Print Stylesheet*) yang rapi dan bebas elemen antarmuka web.
+
+> [!IMPORTANT]
+> **Penting:** Fitur *Local Documentation Management* (`/#/admin/documents`) hanya aktif pada lingkungan pengembangan lokal melalui `npm run dev` dan otomatis dinonaktifkan pada static build produksi.
+
+> [!WARNING]
+> **Peringatan:** Pastikan ukuran berkas Markdown yang diunggah tidak melebihi batas maksimal **2 MB** agar performa parsing tetap optimal.
+
+> [!CAUTION]
+> **Perhatian:** Menghapus dokumen melalui panel Admin akan menghapus berkas `.md` fisik dari folder `public/docs/` secara permanen.
 
 ---
 
-## Konfigurasi Lingkungan
+## 5. Kutipan Teks (Blockquote)
 
-Konfigurasi sistem diatur menggunakan variabel environment pada file `.env`.
+Kutipan standar dapat digunakan untuk mengutip pernyataan atau prinsip desain:
 
-Pastikan variabel `APP_ENV=production` dan `CACHE_DRIVER=redis` telah terpasang dengan benar di server.
+> "Simplicity is prerequisite for reliability."
+> — *Edsger W. Dijkstra*
 
-### Contoh File Konfigurasi
+Kutipan bersarang juga didukung:
 
-Berikut adalah contoh konfigurasi standar pada backend service:
+> Prinsip Desain Modular:
+> > Setiap komponen harus memiliki tanggung jawab tunggal yang jelas dan mudah diuji secara terisolasi.
 
+---
+
+## 6. Blok Kode & Pewarnaan Sintaks (Syntax Highlighting)
+
+Semua blok kode di bawah ini menggunakan font **Source Code Pro**, dilengkapi dengan tombol **Copy Code** interaktif, penanda badge bahasa, serta pewarnaan sintaks (*Highlight.js*).
+
+### JavaScript (ES6+)
+```javascript
+// Utilitas penghitung estimasi waktu membaca dokumen
+export function calculateReadingTime(markdownText = '', wordsPerMinute = 200) {
+  const cleanText = markdownText.replace(/[#*`_\[\]()>-]/g, ' ').trim();
+  const words = cleanText.split(/\s+/).filter(Boolean);
+  const wordCount = words.length;
+  const minutes = Math.ceil(wordCount / wordsPerMinute) || 1;
+
+  return {
+    wordCount,
+    minutes,
+    readingTimeText: `${minutes} min read`
+  };
+}
+```
+
+### PHP (Modern)
 ```php
 <?php
 
-namespace App\Config;
+namespace App\Services;
 
-class SystemConfig 
+class DocumentService
 {
-    public static function initialize(): array 
-    {
-        $environment = getenv('APP_ENV') ?: 'production';
-        $debugMode   = (bool) getenv('APP_DEBUG');
+    private string $docsPath;
 
-        return [
-            'env'     => $environment,
-            'debug'   => $debugMode,
-            'version' => '2.4.0',
-            'storage' => [
-                'driver' => 's3',
-                'bucket' => 'system-assets-prod'
-            ]
-        ];
+    public function __construct(string $docsPath)
+    {
+        $this->docsPath = rtrim($docsPath, '/');
+    }
+
+    public function getDocumentContent(string $slug): ?string
+    {
+        $filePath = "{$this->docsPath}/{$slug}.md";
+        
+        if (!file_exists($filePath)) {
+            return null;
+        }
+
+        return file_get_contents($filePath);
     }
 }
 ```
 
-Contoh integrasi client-side menggunakan JavaScript ES6:
+### HTML5
+```html
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Documentation Viewer</title>
+  </head>
+  <body class="bg-zinc-50 dark:bg-[#0f1117] text-zinc-800 dark:text-zinc-200">
+    <div id="root"></div>
+  </body>
+</html>
+```
 
-```javascript
-import { createClient } from '@system/sdk';
-
-const client = createClient({
-  endpoint: 'https://api.example.com/v2',
-  apiKey: process.env.API_KEY,
-  timeout: 5000,
-});
-
-async function fetchAnalytics() {
-  try {
-    const response = await client.metrics.getOverview();
-    console.log('System Status:', response.status);
-    return response.data;
-  } catch (error) {
-    console.error('Failed to retrieve metrics:', error);
-  }
+### CSS / Tailwind CSS
+```css
+/* Styling tipografi khusus untuk code block */
+.code-block-container pre,
+.code-block-container pre code,
+.markdown-content pre code {
+  font-family: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace !important;
+  font-size: 13.5px;
+  line-height: 1.7;
 }
 ```
 
-Dan query SQL untuk verifikasi data:
+### JSON
+```json
+{
+  "slug": "documentation",
+  "file": "./docs/documentation.md",
+  "title": "Panduan Lengkap & Showcase Markdown Renderer",
+  "version": "v1.0.0",
+  "date": "2026-08-25",
+  "category": "Documentation"
+}
+```
 
-```sql
-SELECT 
-    users.id, 
-    users.name, 
-    COUNT(logs.id) AS total_actions
-FROM users
-LEFT JOIN system_logs AS logs ON users.id = logs.user_id
-WHERE logs.created_at >= NOW() - INTERVAL '7 days'
-GROUP BY users.id, users.name
-ORDER BY total_actions DESC
-LIMIT 10;
+### Bash / Shell
+```bash
+# Membangun bundle produksi static
+npm run build
+
+# Menjalankan preview lokal hasil build
+npm run preview
 ```
 
 ---
 
-## Perbandingan Fitur
+## 7. Tabel Data (Tables)
 
-Tabel berikut merinci perbandingan antara versi sebelumnya dan versi v2.4.0:
+Tabel Markdown dilengkapi dengan container responsif *horizontal-scroll* dan garis pembatas yang elegan:
 
-| Modul Fitur | Versi 2.3 (Lama) | Versi 2.4 (Baru) | Status |
-| :--- | :--- | :--- | :--- |
-| **Autentikasi** | Session-based Cookies | JWT + Refresh Token Rotation | Selesai |
-| **Caching Layer** | Local File Cache | Redis Cluster Distribution | Selesai |
-| **Rate Limiter** | 60 req/menit | 300 req/menit (Tiered) | Aktif |
-| **Export Report** | PDF Sederhana | PDF & XLSX Streaming | Selesai |
-| **Webhook Delivery** | Manual Polling | Event-Driven Worker | Selesai |
-
----
-
-## Pratinjau Tampilan Dashboard
-
-Berikut adalah gambaran antarmuka dashboard analitik terbaru:
-
-![System Analytics Dashboard](./images/dashboard.svg)
+| Komponen / Fitur | Developer Mode (`/#/:slug`) | User Reading Mode (`/#/read/:slug`) | Keterangan |
+| :--- | :---: | :---: | :--- |
+| **Konten Markdown** | ✅ Aktif | ✅ Aktif | Rendering penuh teks, tabel, dan gambar |
+| **Daftar Isi (TOC)** | ✅ Aktif | ✅ Aktif | Navigasi heading dengan ScrollSpy |
+| **Ganti Tema (Theme)** | ✅ Aktif | ✅ Aktif | Pilihan mode Terang / Gelap |
+| **Tombol Salin Kode** | ✅ Aktif | ✅ Aktif | Interaksi copy to clipboard |
+| **Tombol Semua Dokumen**| ✅ Tampil | ❌ Sembunyi | Menjaga fokus pembacaan klien |
+| **Navigasi Prev / Next**| ✅ Tampil | ❌ Sembunyi | Halaman berikutnya / sebelumnya |
+| **Link Logo Header** | ✅ Beranda | ❌ Nonaktif | Hanya menampilkan nama brand |
 
 ---
 
-## Checklist Penerapan (Task List)
+## 8. Gambar & Media Eksternal (Images)
 
-Gunakan checklist berikut untuk memverifikasi kesiapan deployment:
+Aplikasi mendukung rendering gambar eksternal berbasis HTTPS dengan rasio aspek terjaga dan sudut membulat:
 
-- [x] Melakukan backup snapshot database
-- [x] Memperbarui nilai `APP_VERSION` pada file konfigurasi
-- [x] Menjalankan test suite unit & integrasi
-- [ ] Menghubungkan webhook notifikasi tim
-- [ ] Memverifikasi SSL certificate dan DNS routing
+![Ilustrasi Coding & Dokumentasi](https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1000&auto=format&fit=crop&q=80)
+
+*Gambar: Contoh penyematan media eksternal beresolusi tinggi tanpa membebani ukuran repositori proyek.*
 
 ---
 
-## Tautan & Referensi
+## 9. Daftar Tugas (Task List / Checklist)
 
-- [Dokumentasi API Lengkap](https://github.com)
-- [Status Server & Uptime](https://example.com)
-- [Panduan Keamanan Sistem](https://developer.mozilla.org)
+- [x] Migrasi arsitektur dari Vanilla JS ke React.js
+- [x] Implementasi Custom Callout ala GitHub (`[!NOTE]`, `[!TIP]`, `[!WARNING]`, `[!IMPORTANT]`, `[!CAUTION]`)
+- [x] Penerapan font **Source Code Pro** khusus untuk blok kode
+- [x] Pemisahan Wide Layout untuk Beranda/Admin dan Narrow Reading Layout untuk Dokumen
+- [x] Penambahan fitur *User Reading Mode* (`/#/read/:slug`)
+- [x] Penambahan pagination pada Beranda (6 item/halaman) dan Admin (5 baris/halaman)
+- [ ] Integrasi automated deployment workflow
+
+---
+
+## 10. Karakter Khusus & Escaping
+
+Karakter yang memiliki arti khusus dalam sintaks Markdown dapat di-escape menggunakan tanda *backslash* (`\`):
+
+- Menampilkan bintang tanpa format tebal: \*bukan tebal\*
+- Menampilkan kurung siku tanpa tautan: \[Bukan Tautan\]
+- Menampilkan tanda pagar tanpa heading: \# Bukan Heading
+- Menampilkan tanda kutip tanpa blockquote: \> Bukan Blockquote
+
+---
+
+## 11. Contoh Konten Campuran (Mixed Content Showcase)
+
+Di bawah ini adalah demonstrasi bagaimana seluruh elemen visual saling berpadu secara harmonis:
+
+Dalam arsitektur perangkat lunak modern, dokumentasi bukan sekadar pelengkap, melainkan **fondasi komunikasi teknis**. Ketika mengimplementasikan modul baru seperti `AuthenticationService`, pastikan Anda mencatat keputusan desain penting:
+
+> [!NOTE]
+> Selalu simpan token otorisasi di *HttpOnly Cookie* untuk mencegah kerentanan terhadap serangan *Cross-Site Scripting (XSS)*.
+
+Langkah-langkah integrasi umum:
+1. Konfigurasikan file lingkungan `.env.local` dengan kredensial API.
+2. Daftarkan rute proteksi pada middleware aplikasi:
+   ```javascript
+   export function authMiddleware(req, res, next) {
+     const token = req.cookies.get('session_token');
+     if (!token) return res.redirect('/login');
+     return next();
+   }
+   ```
+3. Uji alur otentikasi menggunakan kredensial dummy di lingkungan *staging*.
+
+---
+
+*Dokumentasi ini siap dijadikan referensi dan template pengujian untuk seluruh kebutuhan penulisan dokumen sistem Anda.*
