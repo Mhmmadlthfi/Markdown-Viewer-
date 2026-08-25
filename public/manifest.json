@@ -3,6 +3,15 @@
   "siteDescription": "Mini Markdown Renderer & Documentation Viewer",
   "documents": [
     {
+      "slug": "update-halaman-hasil-desain-prodev",
+      "file": "./docs/update-halaman-hasil-desain-prodev.md",
+      "title": "Update halaman hasil desain - Prodev",
+      "description": "Memperbarui beberapa action tombol.",
+      "date": "2026-08-24",
+      "author": "Muhammad Luthfi Wahid",
+      "category": "Feature"
+    },
+    {
       "slug": "documentation",
       "file": "./docs/documentation.md",
       "title": "Panduan Lengkap & Showcase Markdown Renderer",
