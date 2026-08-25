@@ -9,7 +9,7 @@ Dokumentasi ini menjelaskan pembaruan alur kerja (*workflow*) dan penataan antar
 
 ## 1. Tombol Approval Internal Prodev (Review Internal)
 
-Tombol untuk melakukan persetujuan (*approval*) dari sisi **internal Prodev (Manager / PIC Prodev)** kini dipindahkan dari kolom `Status Prodev` ke kolom `Aksi` dengan label **`Review Internal`**.
+Tombol untuk melakukan persetujuan (*approval*) dari sisi **internal Prodev (Manager Prodev)** kini dipindahkan dari kolom `Status Prodev` ke kolom `Aksi` dengan label **`Review Internal`**.
 
 > [!NOTE]
 > **Tujuan Perubahan:** Memastikan kolom `Status Prodev` murni berfungsi sebagai indikator status (misal: `Approve`, `Pending`, `Revisi`) tanpa tercampur dengan tombol interaksi aksi.
@@ -48,7 +48,7 @@ Berikut adalah tabel matriks hak akses tombol aksi dan visibilitas berkas desain
 ## 4. Panduan & Prosedur Penting
 
 ### 🔒 Akses File & Gambar Desain
-Berkas atau gambar aset desain beresolusi penuh hanya akan dibuka dan dapat diunduh apabila kedua belah pihak (**Status Prodev** dan **Status User/BD**) telah berstatus **`Approve`**.
+Berkas atau gambar aset desain pada tabel hanya akan terbuka apabila kedua belah pihak (**Status Prodev** dan **Status User/BD**) telah berstatus **`Approve`**.
 
 ### ⚠️ Prosedur Approval untuk Pengaju Desain (User)
 > [!WARNING]
