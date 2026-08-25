@@ -1,86 +1,104 @@
 # Mini Markdown Renderer & Documentation Viewer
 
-Aplikasi web statis modern dan ringan untuk menampilkan banyak file Markdown (`.md`) sebagai portal dokumentasi yang bersih, nyaman dibaca, responsif, dan siap dideploy ke server web publik manapun tanpa ketergantungan runtime backend/database (**Single Deployment, Multiple Documents**).
+Aplikasi web portal dokumentasi statis yang modern, elegan, dan ringan berbasis **React.js + Vite + Tailwind CSS v4**. Dirancang untuk menyajikan banyak berkas Markdown (`.md`) dengan tampilan standar dokumentasi modern tanpa ketergantungan runtime backend maupun database (**Single Deployment, Multi-Document Engine**).
 
 ---
 
-## Fitur Utama
+## 🌟 Fitur Utama
 
-- **Multi-Document Engine & Dynamic Routing**:
-  - Satu frontend untuk banyak file Markdown.
-  - Setiap dokumen memiliki URL / slug sendiri (misal: `#/update-dashboard`, `#/update-login`, `#/update-payment`).
-  - **Documentation Hub (Homepage)**: Beranda yang menampilkan katalog kartu seluruh dokumen lengkap dengan fitur pencarian instan (*live search*).
-  - **Previous / Next Navigation**: Tombol navigasi sekuensial di bagian bawah dokumen.
-  - **Custom 404 Page**: Tampilan ramah pengguna jika slug dokumen tidak ditemukan.
-- **External & Local Image Support**:
-  - Mendukung asset gambar eksternal (CDN/Cloudflare R2/S3/Cloudinary/Unsplash) langsung dari Markdown: `![Alt](https://...)`.
-  - Mendukung asset gambar lokal relatif: `![Alt](./images/...)`.
-  - Responsive image wrapper dengan efek zoom saat diklik.
-- **Modern Typography & Styling**: Menggunakan font General Sans dengan visual hierarchy yang terstruktur.
-- **Custom Markdown Elements**:
-  - Heading dengan auto slug & anchor link.
-  - Callout alerts bergaya GitHub (`[!NOTE]`, `[!TIP]`, `[!WARNING]`, `[!IMPORTANT]`, `[!CAUTION]`).
-  - Inline code dengan background soft pink/purple.
-  - Code blocks berbalut editor theme gelap lengkap dengan syntax highlighting multi-bahasa dan tombol **Copy to Clipboard**.
-  - Tabel responsif dengan wrapper horizontal-scroll.
-  - Task lists / Checkbox interaktif visual.
-- **Daftar Isi Otomatis (TOC)**: Table of Contents otomatis dengan ScrollSpy (IntersectionObserver) dan smooth scrolling.
-- **Dark Mode & Light Mode**: Toggle tema terintegrasi dengan deteksi `prefers-color-scheme` dan penyimpanan `localStorage`.
-- **UX Enhancements**:
-  - Indikator progress membaca di bagian atas layar.
-  - Estimasi waktu baca (*Estimated Reading Time*).
-  - Tombol floating *Back to Top*.
-  - Drawer navigasi TOC untuk perangkat mobile / tablet.
-  - Print-friendly stylesheet (`Ctrl + P`).
-- **Zero Backend**: 100% file statis murni (`dist/`) yang dapat di-host di Nginx, Apache, Caddy, Vercel, Netlify, GitHub Pages, atau shared hosting biasa.
+- **React Component Architecture**:
+  - Arsitektur modular berbasis komponen deklaratif, custom hooks (`useDocument`, `useTheme`, `useRoute`), dan services.
+  - Bebas manipulasi DOM manual string HTML; seluruh interaktivitas dikelola secara reaktif dan aman oleh React.
+- **Multi-Document Catalog & Dynamic Routing**:
+  - Satu instalasi frontend dapat menangani banyak berkas Markdown sekaligus.
+  - Setiap dokumen memiliki URL / slug unik (misal: `#/update-dashboard`, `#/update-login`, `#/update-payment`).
+  - **Documentation Hub (Beranda)**: Menampilkan katalog kartu seluruh dokumen lengkap dengan fitur penyaringan langsung (*live search*).
+  - **Previous / Next Navigation**: Kartu navigasi halaman sekuensial otomatis di bagian bawah dokumen.
+  - **Custom 404 Page**: Halaman informatif yang ramah jika slug dokumen tidak ditemukan.
+- **Rendering Markdown & Keamanan**:
+  - Pipeline parsing aman: `Markdown → Marked.js → Highlight.js → DOMPurify Sanitization → React`.
+  - **GitHub-style Callouts**: Mendukung alert `[!NOTE]`, `[!TIP]`, `[!WARNING]`, `[!IMPORTANT]`, `[!CAUTION]`.
+  - **Custom Inline Code**: Format visual lembut (*soft pink/purple*) dengan font monospace.
+  - **Code Editor Blocks**: Latar gelap konsisten, indikator badge bahasa pemrograman, dan tombol **Copy to Clipboard** interaktif.
+  - **Tabel Responsif**: Terbungkus container horizontal-scroll dan perataan kolom otomatis.
+  - **Asset Gambar Fleksibel**: Mendukung gambar eksternal (CDN/Cloudflare R2/S3/Cloudinary) dan gambar lokal relatif dengan zoom preview.
+- **UI & UX Modern**:
+  - Tipografi profesional menggunakan font **General Sans** dengan fallback solid.
+  - **Dark / Light Mode**: Deteksi otomatis `prefers-color-scheme`, toggle instan, dan persistensi di `localStorage`.
+  - **Table of Contents (TOC)**: Daftar isi otomatis dengan ScrollSpy (*IntersectionObserver*), smooth scroll, serta drawer slide-over untuk perangkat mobile.
+  - **Reading Progress Bar & Floating Back to Top**: Indikator progres membaca di bagian atas layar dan tombol kembali ke atas.
+  - **Print Stylesheet**: Layout ramah cetak saat mencetak dokumen (`Ctrl + P`).
+- **Zero Backend / Serverless**: 100% berkas statis (`dist/`) yang siap di-host di Nginx, Apache, Caddy, Vercel, Netlify, GitHub Pages, atau shared hosting biasa.
 
 ---
 
-## Struktur Direktori
+## 📁 Struktur Proyek
 
 ```text
 markdown-renderer/
 ├── public/
 │   ├── docs/
-│   │   ├── update-dashboard.md    # Dokumen 1
-│   │   ├── update-login.md        # Dokumen 2
-│   │   ├── update-payment.md      # Dokumen 3
-│   │   ├── documentation.md       # Dokumen sistem umum
-│   │   └── images/                # Asset gambar lokal
+│   │   ├── update-dashboard.md      # Contoh dokumen: Update Dashboard & Metrik
+│   │   ├── update-login.md          # Contoh dokumen: Pembaruan Autentikasi
+│   │   ├── update-payment.md        # Contoh dokumen: Integrasi Payment Gateway
+│   │   ├── documentation.md         # Contoh dokumen: Dokumentasi Sistem Umum
+│   │   └── images/                  # Asset gambar lokal
 │   │       └── dashboard.svg
-│   ├── manifest.json              # Manifest katalog seluruh dokumen
-│   └── favicon.svg                # Favicon aplikasi
+│   ├── manifest.json                # Manifest katalog seluruh dokumen
+│   └── favicon.svg                  # Favicon aplikasi
 ├── src/
-│   ├── config.js                  # Konfigurasi branding & toggle fitur
-│   ├── router.js                  # Client-side router & manifest parser
-│   ├── navigation.js              # Previous/Next, Hub view, 404 handler
-│   ├── main.js                    # Entry point aplikasi
-│   ├── markdown.js                # Parser Marked.js, Callouts & DOMPurify
-│   ├── theme.js                   # Manajemen Light/Dark Mode
-│   ├── toc.js                     # Generator Table of Contents & ScrollSpy
-│   ├── code-copy.js               # Handler Copy Code to Clipboard
-│   ├── reading-time.js            # Kalkulasi estimasi waktu baca
-│   ├── progress.js                # Progress bar & Back-to-Top
-│   └── styles.css                 # Tailwind CSS v4 & custom typography
-├── index.html                     # Template HTML utama
-├── package.json                   # Dependensi & NPM scripts
-├── vite.config.js                 # Konfigurasi build Vite
-├── PRD.md                         # Dokumen PRD
-├── improvement.md                 # Dokumen spesifikasi multi-document
-└── README.md                      # Dokumentasi teknis proyek
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── Navbar.jsx           # Navigasi atas, brand, tombol kembali, theme toggle
+│   │   │   ├── Sidebar.jsx          # Sticky Desktop TOC & Mobile Drawer
+│   │   │   └── PageLayout.jsx       # Layout pembungkus utama & footer
+│   │   ├── documentation/
+│   │   │   ├── DocumentHeader.jsx   # Header judul, deskripsi, versi, penulis, tanggal
+│   │   │   ├── DocumentList.jsx     # Grid kartu dokumentasi & live search filter
+│   │   │   ├── DocumentNavigation.jsx # Tombol navigasi Previous / Next
+│   │   │   ├── MarkdownRenderer.jsx # Renderer HTML tersanitasi & delegasi tombol copy
+│   │   │   └── TableOfContents.jsx  # Navigasi TOC & IntersectionObserver ScrollSpy
+│   │   └── ui/
+│   │       ├── BackToTop.jsx        # Tombol melayang Back to Top
+│   │       ├── LoadingSkeleton.jsx  # Skeleton animasi saat memuat dokumen
+│   │       ├── NotFound.jsx         # Tampilan 404 jika slug tidak ditemukan
+│   │       ├── ReadingProgress.jsx  # Progress bar scroll di atas layar
+│   │       └── ThemeToggle.jsx      # Tombol ganti tema Light / Dark
+│   ├── hooks/
+│   │   ├── useDocument.js           # Hook pemuatan manifest, file markdown, & metadata
+│   │   ├── useRoute.js              # Hook reactive router client-side
+│   │   └── useTheme.js              # Hook manajemen tema Light / Dark mode
+│   ├── services/
+│   │   ├── documentService.js       # Service fetch & parse berkas markdown
+│   │   └── manifestService.js       # Service fetch & cache manifest.json
+│   ├── utils/
+│   │   ├── markdown.js              # Parser Marked.js, Callouts, & DOMPurify
+│   │   ├── readingTime.js           # Utilitas kalkulasi estimasi waktu baca
+│   │   └── router.js                # Utilitas rute, slug extractor, & pushState
+│   ├── App.jsx                      # Root Router Switcher (HomePage / DocumentationPage)
+│   ├── config.js                    # Konfigurasi branding & toggle fitur
+│   ├── main.jsx                     # React entry point mounting ke #root
+│   └── styles.css                   # Tailwind CSS v4 & custom typography
+├── index.html                       # Template HTML utama
+├── package.json                     # Dependensi & NPM scripts
+├── vite.config.js                   # Konfigurasi build Vite + React + Tailwind
+├── PRD.md                           # Dokumen spesifikasi awal
+├── improvement.md                   # Dokumen spesifikasi migrasi React & multi-doc
+└── README.md                        # Dokumentasi teknis proyek
 ```
 
 ---
 
-## Panduan Penggunaan
+## 🚀 Panduan Penggunaan
 
 ### 1. Instalasi Dependensi
-Pastikan [Node.js](https://nodejs.org/) (versi 18+) telah terpasang:
+Pastikan [Node.js](https://nodejs.org/) (versi 18+) telah terpasang pada komputer Anda:
 ```bash
 npm install
 ```
 
 ### 2. Menjalankan Server Development
+Jalankan server lokal dengan Hot Module Replacement (HMR):
 ```bash
 npm run dev
 ```
@@ -88,11 +106,11 @@ Buka browser pada alamat `http://localhost:3000`.
 
 ---
 
-## Developer Workflow: Menambahkan Dokumentasi Baru
+## ✍️ Workflow Developer: Menambahkan Dokumen Baru
 
-Untuk menambahkan dokumen baru tanpa perlu mengubah kode frontend:
+Menambahkan dokumen baru sangat mudah dan **tidak memerlukan perubahan kode frontend**:
 
-1. **Buat file Markdown baru** di folder `public/docs/`, contoh: `public/docs/update-fitur-baru.md`.
+1. **Buat file Markdown baru** di folder `public/docs/`, misal `public/docs/update-fitur-baru.md`.
 2. **Daftarkan dokumen pada `public/manifest.json`**:
 ```json
 {
@@ -106,36 +124,45 @@ Untuk menambahkan dokumen baru tanpa perlu mengubah kode frontend:
   "category": "Feature"
 }
 ```
-3. Dokumen otomatis muncul di Documentation Hub dan dapat diakses langsung via URL `#/update-fitur-baru`!
+3. Dokumen baru akan otomatis tampil pada katalog **Documentation Hub** dan dapat langsung diakses melalui URL `#/update-fitur-baru`.
 
 ---
 
-## Penggunaan Gambar (Local & External)
+## 🖼️ Penggunaan Gambar (Local & External)
 
-### 1. Gambar Eksternal (CDN / Cloud Storage)
+Dokumentasi mendukung gambar lokal maupun eksternal:
+
+### 1. Gambar Eksternal (CDN / Cloud Storage / Unsplash)
 ```markdown
-![Architecture Diagram](https://cdn.example.com/images/architecture.webp)
+![Diagram Arsitektur](https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000)
 ```
 
 ### 2. Gambar Lokal
+Letakkan gambar di `public/docs/images/`, lalu panggil secara relatif:
 ```markdown
-![Dashboard Preview](./images/dashboard.svg)
+![Pratinjau Dashboard](./images/dashboard.svg)
 ```
 
 ---
 
-## Build & Deployment
+## 📦 Build & Deployment
 
 ### 1. Build untuk Production
+Jalankan perintah build:
 ```bash
 npm run build
 ```
-Menghasilkan folder `dist/` yang self-contained.
+Proses ini menghasilkan folder `dist/` yang berisi seluruh aset statis siap saji (HTML, CSS, JS ter-minify, dan folder `docs/`).
 
-### 2. Deploy ke Static Web Server
-Salin seluruh isi folder `dist/` ke web server publik (Nginx, Apache, Vercel, Netlify, atau GitHub Pages). Tidak memerlukan runtime Node.js atau database.
+### 2. Preview Hasil Build Lokal
+```bash
+npm run preview
+```
+
+### 3. Deploy ke Web Server
+Salin seluruh isi folder `dist/` ke web server publik (Nginx, Apache, Caddy, Vercel, Netlify, GitHub Pages, atau shared hosting). Tidak diperlukan Node.js maupun database di server production.
 
 ---
 
-## Lisensi
-MIT License.
+## 📄 Lisensi
+MIT License. Dibuat untuk kebutuhan dokumentasi teknis sistem yang cepat, elegan, dan mudah dikelola.
