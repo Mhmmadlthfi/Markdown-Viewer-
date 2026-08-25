@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useRoute } from './hooks/useRoute.js';
 import { HomePage } from './pages/HomePage.jsx';
 import { DocumentationPage } from './pages/DocumentationPage.jsx';
+import { AdminPage } from './pages/AdminPage.jsx';
 import { getManifest } from './services/manifestService.js';
 import { navigateTo } from './utils/router.js';
 
 export function App() {
-  const { slug, mode, isHome } = useRoute();
+  const { slug, mode, isHome, isAdmin } = useRoute();
   const [manifest, setManifest] = useState(null);
 
   useEffect(() => {
@@ -35,6 +36,10 @@ export function App() {
       document.removeEventListener('click', handleGlobalClick);
     };
   }, []);
+
+  if (isAdmin) {
+    return <AdminPage />;
+  }
 
   if (isHome) {
     return <HomePage documents={manifest?.documents || []} siteTitle={manifest?.siteTitle} />;

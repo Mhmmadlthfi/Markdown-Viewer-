@@ -1,1547 +1,1356 @@
-PRD — Mini Markdown Renderer & Documentation Viewer
+# PRD — Local Documentation Management
 
-1. Overview
+## 1. Overview
 
-1.1 Nama Project
+Tambahkan fitur **Local Documentation Management** pada Markdown Documentation Renderer.
 
-Mini Markdown Renderer
+Fitur ini ditujukan khusus untuk membantu developer mengelola dokumentasi ketika project sedang dijalankan di **local development environment**.
 
-1.2 Tujuan
+Saat ini workflow menambahkan dokumentasi baru masih dilakukan secara manual:
 
-Membangun sebuah static web application sederhana yang digunakan untuk menampilkan satu atau beberapa file Markdown (".md") sebagai halaman dokumentasi yang memiliki tampilan modern, nyaman dibaca, responsive, dan memiliki custom visual styling.
-
-Aplikasi ditujukan untuk kebutuhan dokumentasi perubahan/penyesuaian sistem kepada user.
-
-Contoh penggunaan:
-
-«Developer melakukan perubahan cukup banyak pada sistem → membuat "changes.md" → deploy project → user menerima URL dokumentasi melalui WhatsApp.»
-
-Project tidak dimaksudkan menjadi documentation platform kompleks seperti GitBook, Docusaurus, atau VitePress.
-
-1.3 Prinsip Utama
-
-- Simple
-- Lightweight
-- Static
-- Mudah dideploy
-- Tidak membutuhkan database
-- Tidak membutuhkan backend/API
-- Markdown menjadi source of truth
-- Tampilan modern dan nyaman dibaca
-- Mudah dikustomisasi melalui CSS/Tailwind
-- Bisa dikembangkan di masa depan tanpa harus rewrite total
-
----
-
-2. Target User
-
-Target utama adalah user/client non-teknis yang perlu membaca dokumentasi perubahan atau penyesuaian sistem.
-
-User tidak diasumsikan memahami:
-
-- Markdown
-- Git
-- repository
-- programming
-- syntax code
-
-Oleh karena itu, hasil render harus terasa seperti documentation website, bukan seperti raw Markdown atau halaman GitHub.
-
----
-
-3. User Story
-
-User
-
-Sebagai user sistem, saya ingin membaca dokumentasi perubahan sistem melalui sebuah URL sehingga saya dapat memahami perubahan dan langkah yang perlu dilakukan tanpa harus menerima penjelasan panjang melalui WhatsApp.
-
-Developer/Admin
-
-Sebagai developer, saya ingin cukup mengubah file Markdown lalu melakukan build/deploy sehingga saya tidak perlu membuat HTML secara manual setiap kali membuat dokumentasi baru.
-
----
-
-4. Scope
-
-4.1 In Scope
-
-Project harus mendukung:
-
-- Rendering Markdown
-- Custom styling Markdown
-- Responsive layout
-- Light mode
-- Dark mode
-- Toggle dark/light mode
-- Navbar sederhana
-- Table of Contents
-- Smooth scrolling
-- Anchor link pada heading
-- Inline code styling
-- Code block styling
-- Syntax highlighting
-- Blockquote styling
-- Table styling
-- Image rendering
-- Link rendering
-- Ordered/unordered list
-- Task list jika memungkinkan
-- Copy code button
-- Mobile-friendly layout
-- Custom font
-- Static build menggunakan Vite
-- Production build menghasilkan folder "dist"
-- Semua dependency pihak ketiga yang memungkinkan menggunakan CDN atau package build yang menghasilkan static assets
-- Tidak membutuhkan backend
-
----
-
-5. Out of Scope
-
-Tidak perlu membuat:
-
-- Authentication
-- User management
-- Database
-- CMS
-- Markdown editor
-- Admin dashboard
-- API
-- Comment system
-- Search backend
-- Version control UI
-- Multi-user editing
-- Documentation versioning
-- Real-time collaboration
-
-Project harus tetap kecil dan mudah dipahami.
-
----
-
-6. Technology Stack
-
-6.1 Core
-
-Gunakan:
-
-- HTML
-- JavaScript
-- Tailwind CSS
-- Markdown
-- Vite
-
-Tidak perlu menggunakan React, Vue, Laravel, atau framework frontend besar.
-
-Vite digunakan terutama sebagai build tool.
-
-Arsitektur aplikasi harus tetap vanilla JavaScript sebisa mungkin.
-
----
-
-7. Markdown Renderer
-
-Gunakan:
-
-Marked.js
-
-Marked digunakan untuk mengubah Markdown menjadi HTML.
-
-Contoh flow:
-
-changes.md
+```text
+Local Project
     ↓
-fetch()
+Tambahkan file .md ke public/docs
     ↓
-Markdown string
+Edit public/manifest.json
     ↓
-Marked
+npm run build
     ↓
-HTML
-    ↓
-DOMPurify
-    ↓
-DOM
-
-Marked secara resmi mendukung rendering Markdown di browser.
-
-Security Requirement
-
-Jangan langsung memasukkan hasil "marked.parse()" ke "innerHTML" tanpa sanitasi.
-
-Gunakan DOMPurify:
-
-const html = marked.parse(markdown);
-const sanitizedHtml = DOMPurify.sanitize(html);
-
-content.innerHTML = sanitizedHtml;
-
-Hal ini penting karena Marked sendiri tidak melakukan sanitasi terhadap output HTML.
-
----
-
-8. Syntax Highlighting
-
-Gunakan library syntax highlighting seperti:
-
-Highlight.js
-
-Tujuannya agar code block seperti:
-
-```php
-$user = User::find($id);
-
-return $user;
+Deploy hasil build
 ```
 
-dirender menjadi code block dengan syntax highlighting.
+Workflow tersebut sebenarnya sudah sederhana, tetapi dapat dibuat lebih nyaman dengan menyediakan halaman management di dalam aplikasi.
 
-Contoh bahasa yang sebaiknya didukung:
+Target workflow baru:
 
-- PHP
-- JavaScript
-- TypeScript
-- HTML
-- CSS
-- SQL
-- JSON
-- Bash/Shell
-- Java
-- Python
-
-Tidak perlu memuat seluruh bahasa Highlight.js jika dapat menggunakan build yang hanya memuat bahasa yang dibutuhkan.
-
----
-
-# 9. Font
-
-Gunakan font family:
-
-```css
-font-family: 'General', sans-serif;
+```text
+Local Development
+    ↓
+Documentation Management
+    ↓
+Create / Edit / Delete Documentation
+    ↓
+System mengubah:
+    ├── public/docs/*.md
+    └── public/manifest.json
+    ↓
+Developer menjalankan npm run build
+    ↓
+Deploy
 ```
 
-Gunakan General sebagai primary font family untuk UI dan content.
-
-Jika font tersebut membutuhkan file font lokal, struktur asset dapat dibuat:
-
-src/
-└── assets/
-    └── fonts/
-        └── General/
-            ├── General-Regular.woff2
-            ├── General-Medium.woff2
-            ├── General-Semibold.woff2
-            └── General-Bold.woff2
-
-Gunakan "@font-face".
-
-Jika font "General" tersedia melalui external font provider, gunakan provider tersebut.
-
-Jangan mengandalkan font yang tidak tersedia di browser tanpa fallback.
-
-Fallback:
-
-font-family: 'General', ui-sans-serif, system-ui, sans-serif;
+Fitur ini **hanya digunakan pada local development**.
 
 ---
 
-10. Styling Philosophy
+# 2. Important Scope
 
-Tampilan harus terinspirasi dari modern documentation/product website.
+Fitur ini BUKAN CMS production.
 
-Bukan sekadar:
+Fitur ini BUKAN online documentation management.
 
-«Markdown → HTML → default browser styling.»
+Fitur ini BUKAN backend production.
 
-Visual hierarchy harus jelas.
+Fitur ini hanya merupakan:
 
-Prioritas:
+> **Developer utility untuk mempermudah pengelolaan file Markdown dan manifest ketika project dijalankan secara lokal.**
 
-1. Readability
-2. Typography
-3. Spacing
-4. Visual hierarchy
-5. Code readability
-6. Subtle decoration
-7. Dark mode
-8. Responsive behavior
-
-Hindari desain yang terlalu ramai.
-
-Target visual:
-
-Clean + modern + developer-friendly + professional
+Production deployment tetap menggunakan static build seperti sebelumnya.
 
 ---
 
-11. Markdown Styling
+# 3. Existing Architecture
 
-Semua Markdown element harus memiliki styling custom.
+Project saat ini:
 
-11.1 Heading
+```text
+React
+Vite
+Tailwind CSS
+Markdown Renderer
+Hash Router
+```
 
-H1:
+Dokumentasi disimpan di:
 
-- besar
-- bold
-- memiliki visual hierarchy kuat
-- spacing besar di atas dan bawah
+```text
+public/docs/
+```
 
-H2:
+Metadata dokumentasi disimpan di:
 
-- jelas sebagai section utama
-- dapat memiliki border/subtle accent jika diperlukan
-
-H3:
-
-- lebih kecil
-- tetap memiliki hierarchy
-
-Contoh hierarchy:
-
-H1
-    H2
-        H3
-            paragraph
-
-Heading jangan terlalu berdekatan dengan content sebelumnya.
-
----
-
-12. Inline Code
-
-Inline code adalah salah satu elemen yang harus memiliki custom styling yang cukup menonjol.
+```text
+public/manifest.json
+```
 
 Contoh:
 
-Gunakan `APP_ENV=production`.
-
-Target visual:
-
-- background soft pink/purple
-- text pink/purple
-- rounded corner
-- sedikit horizontal padding
-- sedikit vertical padding
-- font monospace
-- tidak terlalu mencolok
-
-Contoh visual concept:
-
-Gunakan [ APP_ENV=production ].
-
-Gunakan custom CSS/Tailwind untuk menghasilkan appearance seperti modern documentation website.
-
-Jangan menggunakan default browser "<code>" styling.
-
----
-
-13. Code Block
-
-Code block harus terlihat seperti modern code editor.
-
-Contoh:
-
-$user = User::find($id);
-
-return $user;
-
-Styling:
-
-- dark background pada light mode maupun dark mode
-- rounded corners
-- horizontal scrolling jika code terlalu panjang
-- syntax highlighting
-- padding yang cukup
-- monospace font
-- language indicator jika tersedia
-- copy button
-
-Contoh layout:
-
-┌──────────────────────────────────────┐
-│ PHP                         Copy     │
-├──────────────────────────────────────┤
-│ $user = User::find($id);             │
-│                                      │
-│ return $user;                        │
-└──────────────────────────────────────┘
-
----
-
-14. Copy Code Button
-
-Setiap code block sebaiknya memiliki tombol:
-
-Copy
-
-Ketika berhasil:
-
-Copy
-
-berubah sementara menjadi:
-
-Copied!
-
-Setelah beberapa detik kembali menjadi:
-
-Copy
-
-Gunakan Clipboard API.
-
-Jika Clipboard API tidak tersedia, berikan graceful fallback atau jangan menyebabkan halaman error.
-
----
-
-15. Blockquote
-
-Markdown:
-
-> Informasi penting mengenai perubahan ini.
-
-harus dirender sebagai informational callout.
-
-Visual concept:
-
-┌──────────────────────────────────────────┐
-│ ℹ  Informasi                             │
-│                                          │
-│ Informasi penting mengenai perubahan.   │
-└──────────────────────────────────────────┘
-
-Gunakan accent color yang konsisten dengan design system.
-
----
-
-16. Callout / Admonition
-
-Jika memungkinkan, tambahkan dukungan sederhana terhadap custom callout syntax.
-
-Contoh:
-
-> [!NOTE]
-> Informasi tambahan.
-
-> [!WARNING]
-> Perhatikan konfigurasi berikut.
-
-> [!IMPORTANT]
-> Perubahan ini wajib dilakukan.
-
-Jenis minimal:
-
-- NOTE
-- TIP
-- WARNING
-- IMPORTANT
-
-Jika implementasi custom syntax terlalu kompleks untuk versi pertama, fitur ini dapat dibuat sebagai enhancement setelah core renderer selesai.
-
----
-
-17. Links
-
-Link harus:
-
-- mudah dikenali
-- memiliki accent color
-- memiliki hover state
-- memiliki transition halus
-- tetap accessible
-
-External link dapat diberikan indicator kecil jika tidak mengganggu visual.
-
----
-
-18. Images
-
-Image Markdown:
-
-![Screenshot](assets/images/screenshot.png)
-
-harus memiliki:
-
-- responsive width
-- rounded corners
-- subtle border
-- optional shadow
-- tidak overflow viewport
-
-Jika gambar cukup besar, pertimbangkan fitur klik gambar untuk membuka versi lebih besar.
-
-Lightbox bukan requirement utama dan dapat dianggap enhancement.
-
----
-
-19. Tables
-
-Table harus:
-
-- responsive
-- memiliki header yang jelas
-- menggunakan alternating row atau subtle border
-- horizontal scroll pada mobile
-- tidak merusak layout jika content panjang
-
-Contoh:
-
-┌──────────────┬──────────────┬─────────────┐
-│ Feature      │ Before       │ After       │
-├──────────────┼──────────────┼─────────────┤
-│ Login        │ Old          │ New         │
-│ Dashboard    │ Basic        │ Improved    │
-└──────────────┴──────────────┴─────────────┘
-
----
-
-20. Lists
-
-Support dan styling:
-
-- unordered list
-- ordered list
-- nested list
-- task list jika didukung parser
-
-Spacing antar item harus nyaman dibaca.
-
----
-
-21. Horizontal Rule
-
-Markdown:
-
----
-
-jangan menggunakan default browser appearance.
-
-Gunakan subtle divider.
-
----
-
-22. Navbar
-
-Buat navbar kecil dan minimal.
-
-Layout:
-
-┌────────────────────────────────────────────────────┐
-│ Documentation                    ☀ / ☾   ☰        │
-└────────────────────────────────────────────────────┘
-
-Navbar harus:
-
-- fixed atau sticky di bagian atas
-- memiliki backdrop/subtle border
-- tidak terlalu tinggi
-- responsive
-- tetap terlihat ketika user scroll
-- memiliki nama/logo sederhana
-
-Contoh branding:
-
-My Documentation
-
-Nama harus mudah dikonfigurasi melalui satu configuration object.
-
----
-
-23. Dark Mode
-
-Sediakan toggle:
-
-☀ Light
-☾ Dark
-
-atau icon-only button.
-
-Behavior:
-
-1. Default mengikuti "prefers-color-scheme".
-2. User dapat override dengan toggle.
-3. Preference disimpan di "localStorage".
-4. Saat membuka kembali halaman, theme sebelumnya digunakan.
-
-State:
-
-system
-light
-dark
-
-Minimal UI hanya membutuhkan:
-
-Light / Dark
-
-tetapi internal implementation boleh mempertimbangkan system preference.
-
----
-
-24. Dark Mode Styling
-
-Dark mode bukan hanya membalik background menjadi hitam.
-
-Perhatikan:
-
-- body background
-- navbar
-- content background
-- heading
-- paragraph
-- inline code
-- blockquote
-- links
-- table
-- border
-- image border
-- code block
-- scrollbar
-- copy button
-- hover state
-
-Gunakan dark palette yang nyaman untuk membaca dalam waktu lama.
-
-Hindari pure black "#000" sebagai background utama jika tidak diperlukan.
-
-Gunakan dark neutral seperti:
-
-#0f1115
-#111318
-#181b21
-
-dan sesuaikan dengan design system.
-
----
-
-25. Table of Contents
-
-Tambahkan optional Table of Contents.
-
-Untuk desktop:
-
-┌──────────────────────────────┐
-│ ON THIS PAGE                 │
-│                              │
-│ Introduction                 │
-│ Configuration               │
-│   Database                  │
-│   Environment               │
-│ Deployment                  │
-└──────────────────────────────┘
-
-TOC dibuat otomatis dari heading Markdown.
-
-Behavior:
-
-- klik heading → smooth scroll
-- active section dapat diberikan subtle highlighting
-- mobile dapat berubah menjadi collapsible section
-
-Jika implementasi active section menggunakan IntersectionObserver, gunakan pendekatan tersebut daripada scroll event yang berat.
-
----
-
-26. Reading Layout
-
-Content tidak boleh menggunakan full width.
-
-Gunakan maximum readable width.
-
-Contoh:
-
-viewport
-────────────────────────────────────────
-
-          ┌──────────────────────┐
-          │                      │
-          │ Documentation        │
-          │                      │
-          │ readable content     │
-          │                      │
-          └──────────────────────┘
-
-────────────────────────────────────────
-
-Target utama adalah readability.
-
-Jangan membuat paragraph terlalu panjang secara horizontal.
-
----
-
-27. Responsive Design
-
-Harus mendukung:
-
-- desktop
-- tablet
-- mobile
-
-Pada desktop:
-
-Navbar
-────────────────────────────────────────
-        TOC     CONTENT       ON PAGE
-
-Pada mobile:
-
-Navbar
-──────────────
-
-CONTENT
-
-[On this page ▼]
-
-Tidak boleh terjadi:
-
-- horizontal overflow pada body
-- text keluar viewport
-- code block merusak layout
-- table merusak layout
-- image melebihi viewport
-
----
-
-28. Smooth Scrolling
-
-Implementasikan smooth scrolling untuk internal anchor.
-
-Contoh:
-
-Table of Contents
-       ↓
-# Configuration
-
-Klik item harus melakukan smooth scroll ke section.
-
-Perhatikan sticky navbar agar heading tidak tertutup ketika scroll.
-
-Gunakan "scroll-margin-top" pada heading/content anchor.
-
----
-
-29. Reading Progress Indicator
-
-Sebagai enhancement yang direkomendasikan, tambahkan progress indicator kecil di bagian atas viewport.
-
-Contoh:
-
-████████████████░░░░░░
-
-Indikator menunjukkan progress membaca dokumentasi.
-
-Harus subtle dan tidak mengganggu.
-
-Jika implementasi menambah complexity berlebihan, fitur dapat dibuat optional.
-
----
-
-30. Back To Top
-
-Jika dokumen panjang, tampilkan floating button:
-
-↑
-
-ketika user sudah melakukan scroll cukup jauh.
-
-Klik:
-
-↑
-
-→ kembali ke bagian atas dengan smooth scrolling.
-
-Button harus responsive dan tidak menutupi content.
-
----
-
-31. Document Metadata
-
-Tambahkan metadata sederhana di bawah title.
-
-Contoh:
-
-System Update
-August 25, 2026 · 5 min read
-
-Metadata harus configurable.
-
-Tidak perlu backend untuk menghitung semuanya.
-
-Minimal:
-
-- title
-- description
-- date
-- optional author/version
-
-Configuration dapat berada di JavaScript.
-
----
-
-32. Estimated Reading Time
-
-Sebagai enhancement, hitung estimasi waktu membaca berdasarkan jumlah kata.
-
-Contoh:
-
-5 min read
-
-Gunakan estimasi sederhana.
-
-Tidak perlu library tambahan.
-
----
-
-33. Search
-
-Search full-text sederhana dapat dipertimbangkan.
-
-Namun search bukan requirement utama untuk versi pertama karena targetnya hanya satu Markdown file.
-
-Jika ditambahkan:
-
-- search harus bekerja client-side
-- tidak membutuhkan backend
-- highlight hasil pencarian jika memungkinkan
-
-Untuk MVP, boleh tidak diimplementasikan.
-
----
-
-34. Markdown File
-
-Default Markdown file:
-
-docs/documentation.md
-
-JavaScript melakukan:
-
-fetch('/docs/documentation.md')
-
-Kemudian:
-
-fetch Markdown
-      ↓
-parse
-      ↓
-sanitize
-      ↓
-render
-
-Nama/path file harus mudah dikonfigurasi.
-
-Contoh:
-
-const config = {
-    markdownFile: '/docs/documentation.md',
-    title: 'System Documentation',
-};
-
----
-
-35. Asset Path
-
-Pastikan image relative path dari Markdown tetap dapat digunakan.
-
-Contoh:
-
-![Screenshot](./images/dashboard.png)
-
-Struktur:
-
-docs/
-├── documentation.md
-└── images/
-    ├── dashboard.png
-    └── settings.png
-
-Build process harus mempertahankan struktur asset.
-
-Jika perlu, buat strategi asset path yang konsisten agar deployment ke subdirectory tetap bekerja.
-
----
-
-36. Project Structure
-
-Rekomendasi:
-
-markdown-renderer/
+```text
+public/
+├── docs/
+│   ├── document-a.md
+│   ├── document-b.md
+│   └── document-c.md
 │
-├── public/
-│   └── docs/
-│       ├── documentation.md
-│       └── images/
-│
-├── src/
-│   ├── main.js
-│   ├── markdown.js
-│   ├── theme.js
-│   ├── toc.js
-│   ├── code-copy.js
-│   └── styles.css
-│
-├── index.html
-├── package.json
-├── vite.config.js
-└── README.md
-
-Jika implementation membutuhkan struktur berbeda, agent boleh menyesuaikan selama prinsip separation of concern tetap terjaga.
+└── manifest.json
+```
 
 ---
 
-37. JavaScript Responsibility
+# 4. Expected Workflow
 
-Pisahkan logic secara sederhana.
+Developer menjalankan:
 
-"main.js"
-
-Entry point.
-
-Tanggung jawab:
-
-- initialize application
-- load Markdown
-- initialize UI
-
-"markdown.js"
-
-Tanggung jawab:
-
-- fetch Markdown
-- parse Markdown
-- sanitize output
-- render content
-- configure Markdown behavior
-
-"theme.js"
-
-Tanggung jawab:
-
-- light/dark mode
-- localStorage
-- system preference
-- toggle theme
-
-"toc.js"
-
-Tanggung jawab:
-
-- generate TOC
-- anchor handling
-- active section
-
-"code-copy.js"
-
-Tanggung jawab:
-
-- add copy buttons
-- Clipboard API
-- copied state
-
-Jangan membuat seluruh logic di satu "main.js".
-
----
-
-38. Tailwind CSS
-
-Gunakan Tailwind CSS untuk styling UI.
-
-Karena project akan dibuild menggunakan Vite, gunakan Tailwind melalui build process, bukan Tailwind Play CDN untuk production.
-
-Tailwind Play CDN memang tersedia untuk development, tetapi dokumentasi Tailwind menyatakan bahwa Play CDN ditujukan untuk development dan bukan production.
-
-Gunakan pendekatan Vite:
-
-npm install tailwindcss @tailwindcss/vite
-
-dan konfigurasi Tailwind sebagai Vite plugin.
-
-Custom Markdown styling boleh menggunakan CSS biasa ketika selector element-based lebih mudah dikelola daripada utility classes.
-
-Prinsip:
-
-Tailwind
-    ↓
-UI components/layout
-
-Custom CSS
-    ↓
-Rendered Markdown elements
-
-Jangan memaksakan seluruh styling Markdown menggunakan utility class apabila menyebabkan kode menjadi sulit dipelihara.
-
----
-
-39. Third-party Dependencies
-
-Prioritaskan dependency yang ringan.
-
-Recommended:
-
-Markdown
-
-marked
-
-Sanitization
-
-dompurify
-
-Syntax highlighting
-
-highlight.js
-
-Styling
-
-tailwindcss
-
-Jika library memiliki CDN resmi/CDN package yang stabil, CDN dapat digunakan untuk runtime-only dependencies.
-
-Namun karena project menggunakan Vite, dependency yang digunakan dalam source code dapat juga diinstall melalui npm dan dibundle ke static assets.
-
-Jangan menjalankan dependency server-side pada production.
-
----
-
-40. CDN Policy
-
-Requirement:
-
-«Semua plugin/library eksternal yang memungkinkan harus menggunakan CDN jika tidak memberikan keuntungan signifikan untuk dibundle.»
-
-Namun jangan mengorbankan production reliability.
-
-Agent harus membedakan:
-
-Development dependency
-
-Boleh:
-
-npm install ...
-
-Runtime external library
-
-Jika menggunakan CDN, gunakan CDN yang stabil dan version-pinned.
-
-Jangan menggunakan:
-
-latest
-
-pada production CDN URL.
-
-Gunakan version spesifik.
-
----
-
-41. Build
-
-Project harus menyediakan:
-
-npm install
-
-kemudian:
-
+```bash
 npm run dev
+```
 
-untuk development.
+Kemudian membuka:
 
-Production:
+```text
+/#/admin/documents
+```
 
+atau route management lain yang sesuai dengan routing architecture existing.
+
+Developer melihat daftar dokumentasi.
+
+Developer dapat:
+
+```text
+Create
+Read
+Update
+Delete
+```
+
+Setelah perubahan selesai:
+
+```bash
 npm run build
+```
 
-Output:
-
-dist/
-
-Folder "dist" harus bersifat self-contained dan dapat dipindahkan ke web server.
-
-Target deployment:
-
-Local machine
-      ↓
-npm run build
-      ↓
-dist/
-      ↓
-upload/copy
-      ↓
-existing public server
-      ↓
-user opens URL
+Kemudian hasil build di-deploy seperti workflow existing.
 
 ---
 
-42. Deployment
+# 5. Local-Only Requirement
 
-Server hanya perlu menjadi static file server.
+Documentation Management hanya boleh tersedia ketika aplikasi berjalan pada development environment.
 
 Contoh:
 
-https://example.com/docs/
+```text
+npm run dev
+    ↓
+Admin Management tersedia
+```
+
+Sedangkan:
+
+```text
+npm run build
+    ↓
+Production build
+    ↓
+Admin Management tidak tersedia
+```
+
+Jangan membuat fitur management ikut tersedia pada production build.
+
+---
+
+# 6. Detect Development Environment
+
+Gunakan mekanisme environment Vite yang sudah tersedia.
+
+Contoh konsep:
+
+```javascript
+import.meta.env.DEV
+```
+
+Gunakan environment detection yang sesuai dengan Vite.
+
+Jangan hanya mengandalkan:
+
+```javascript
+window.location.hostname === 'localhost'
+```
+
+karena developer dapat menjalankan development server melalui:
+
+```text
+127.0.0.1
+LAN IP
+custom local hostname
+```
+
+Yang menjadi source of truth adalah:
+
+```text
+Vite Development Environment
+```
+
+---
+
+# 7. Production Safety
+
+Production build tidak boleh memiliki kemampuan untuk:
+
+```text
+write public/docs
+write manifest.json
+delete markdown files
+modify documentation metadata
+```
+
+Feature management harus dihilangkan atau dinonaktifkan ketika:
+
+```javascript
+import.meta.env.PROD === true
+```
+
+Jika user mencoba membuka route admin pada production, tampilkan halaman yang sesuai, misalnya:
+
+```text
+Documentation Management is only available in development mode.
+```
+
+atau gunakan existing 404 behavior.
+
+---
+
+# 8. Management Page
+
+Buat halaman:
+
+```text
+Documentation Management
+```
+
+Dengan tabel sederhana.
+
+Contoh:
+
+```text
+┌────────────────────────────────────────────────────────────────────┐
+│ Documentation Management                              [+ New]      │
+├────────────────────────────────────────────────────────────────────┤
+│ Title                  │ Slug                  │ Date       │ Action │
+├────────────────────────┼───────────────────────┼────────────┼────────┤
+│ Product Update         │ product-update        │ 25 Aug 26  │ Edit   │
+│ Codebase Guide         │ codebase-guide        │ 24 Aug 26  │ Edit   │
+│ API Documentation      │ api-documentation     │ 20 Aug 26  │ Edit   │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+Action minimal:
+
+```text
+Edit
+Delete
+```
+
+Create menggunakan tombol:
+
+```text
++ New Documentation
+```
+
+---
+
+# 9. Documentation Data
+
+Gunakan `public/manifest.json` sebagai source of truth untuk metadata.
+
+Jangan membuat database baru.
+
+Contoh manifest:
+
+```json
+{
+  "documents": [
+    {
+      "slug": "pembaruan-fitur-halaman-products",
+      "title": "Pembaruan Fitur Halaman Products",
+      "description": "Dokumentasi perubahan fitur Products.",
+      "date": "2026-08-25",
+      "file": "/docs/pembaruan-fitur-halaman-products.md"
+    }
+  ]
+}
+```
+
+Pertahankan schema existing.
+
+Jangan mengubah struktur manifest tanpa alasan.
+
+---
+
+# 10. Create Documentation
+
+Form Create Documentation minimal memiliki:
+
+### Title
+
+```text
+Pembaruan Fitur Halaman Products
+```
+
+Required.
+
+---
+
+### Slug
+
+```text
+pembaruan-fitur-halaman-products
+```
+
+Slug dapat dibuat otomatis berdasarkan title.
+
+Developer tetap dapat melakukan editing manual.
+
+Rules:
+
+* lowercase
+* URL-friendly
+* no whitespace
+* no invalid route characters
+* unique
+
+Jika slug sudah ada:
+
+```text
+A documentation with this slug already exists.
+```
+
+---
+
+### Description
+
+Digunakan pada documentation card.
+
+Contoh:
+
+```text
+Dokumentasi perubahan fitur pada halaman Products.
+```
+
+---
+
+### Date
+
+Default ke tanggal saat ini.
+
+Developer dapat mengubahnya.
+
+Gunakan format yang sudah digunakan oleh manifest existing.
+
+---
+
+### Markdown File
+
+Developer memilih:
+
+```text
+.md
+```
+
+file dari komputer.
+
+---
+
+# 11. Markdown Upload
+
+Ketika developer melakukan Create:
+
+```text
+Selected Markdown
+        ↓
+Validate
+        ↓
+Copy to:
+public/docs/
+```
+
+Contoh:
+
+```text
+Selected:
+
+pembaruan-products.md
+
+↓
+
+public/docs/pembaruan-products.md
+```
+
+Nama file sebaiknya mengikuti slug.
+
+Contoh:
+
+```text
+slug:
+pembaruan-fitur-halaman-products
+
+↓
+
+public/docs/pembaruan-fitur-halaman-products.md
+```
+
+Dengan demikian:
+
+```text
+manifest.json
+```
+
+dapat menggunakan:
+
+```json
+{
+  "file": "/docs/pembaruan-fitur-halaman-products.md"
+}
+```
+
+---
+
+# 12. File Size Limit
+
+Maximum Markdown file size:
+
+```text
+2 MB
+```
+
+Jika file:
+
+```text
+<= 2 MB
+```
+
+maka diperbolehkan.
+
+Jika:
+
+```text
+> 2 MB
+```
+
+tolak upload.
+
+Tampilkan:
+
+```text
+Markdown file must not exceed 2 MB.
+```
+
+Buat constant:
+
+```javascript
+MAX_MARKDOWN_FILE_SIZE = 2 * 1024 * 1024;
+```
+
+Jangan hardcode angka tersebut di banyak tempat.
+
+---
+
+# 13. File Validation
+
+Validasi:
+
+```text
+Extension
+    ↓
+.md
+
+Size
+    ↓
+<= 2 MB
+
+Content
+    ↓
+Not empty
+```
+
+Jika file bukan Markdown:
+
+```text
+Only .md files are allowed.
+```
+
+Jika kosong:
+
+```text
+Markdown file cannot be empty.
+```
+
+Jika terlalu besar:
+
+```text
+Markdown file must not exceed 2 MB.
+```
+
+---
+
+# 14. Create Operation
+
+Create harus melakukan dua perubahan:
+
+```text
+1. Save Markdown
+2. Update manifest.json
+```
+
+Contoh:
+
+```text
+Before:
+
+public/docs/
+    existing.md
+
+manifest.json
+    existing document
+```
+
+Setelah Create:
+
+```text
+public/docs/
+    existing.md
+    new-document.md
+
+manifest.json
+    existing document
+    new document
+```
+
+---
+
+# 15. Important — Atomic Operation
+
+Perhatikan kemungkinan:
+
+```text
+Markdown berhasil dibuat
+        ↓
+manifest gagal diperbarui
+```
 
 atau:
 
-http://PUBLIC-IP/docs/
+```text
+manifest berhasil diperbarui
+        ↓
+Markdown gagal dibuat
+```
 
-Tidak perlu:
+Hindari kondisi tersebut.
 
-- Node.js runtime di production
-- npm di production
-- database
-- API server
-
-Node.js hanya dibutuhkan pada laptop developer untuk build.
-
----
-
-43. Configuration
-
-Buat configuration object terpusat.
-
-Contoh konsep:
-
-const config = {
-    title: 'System Documentation',
-    subtitle: 'System Update',
-    markdownFile: '/docs/documentation.md',
-    author: 'Development Team',
-    date: '2026-08-25',
-    showToc: true,
-    showReadingProgress: true,
-    showBackToTop: true,
-};
-
-Tujuannya agar developer tidak perlu mencari-cari banyak file untuk mengubah branding.
-
----
-
-44. Branding
-
-Branding harus mudah diubah.
-
-Minimal:
-
-- application name
-- logo/icon
-- accent color
-- font
-- favicon
-- document title
-
-Gunakan CSS variables/design tokens untuk warna utama.
-
-Contoh konsep:
-
-:root {
-    --accent: ...;
-    --accent-soft: ...;
-    --background: ...;
-    --foreground: ...;
-}
-
-Jangan hard-code warna di banyak tempat.
-
----
-
-45. Visual Design
-
-Gunakan visual style:
-
-Modern SaaS Documentation
-
-Karakter:
-
-- clean
-- minimal
-- soft rounded corners
-- subtle shadows
-- generous whitespace
-- readable typography
-- restrained accent color
-- smooth transitions
-- professional
-
-Hindari:
-
-- gradient berlebihan
-- animasi berlebihan
-- terlalu banyak warna
-- card pada setiap paragraph
-- excessive shadows
-- glassmorphism berat
-- layout seperti dashboard admin
-
-Dokumentasi harus tetap terasa seperti tempat membaca.
-
----
-
-46. Accessibility
-
-Minimal:
-
-- semantic HTML
-- button memiliki accessible label
-- keyboard navigation
-- focus state jelas
-- color contrast memadai
-- jangan menggunakan warna sebagai satu-satunya indikator
-- dark/light mode tetap readable
-- gambar memiliki alt text dari Markdown
-- code copy button memiliki aria-label
-- navbar tetap dapat digunakan melalui keyboard
-
----
-
-47. Error Handling
-
-Jika Markdown gagal dimuat:
-
-Tampilkan UI yang jelas:
-
-Unable to load documentation.
-
-Please check the Markdown file path.
-
-Jangan menampilkan blank page.
-
-Jika terjadi parsing error:
-
-Unable to render documentation.
-
-Log detail ke console untuk developer.
-
-User tidak perlu melihat stack trace.
-
----
-
-48. Loading State
-
-Saat Markdown sedang di-fetch:
-
-Tampilkan loading state sederhana.
+Jika operasi kedua gagal, lakukan rollback terhadap operasi pertama jika memungkinkan.
 
 Contoh:
 
-Loading documentation...
+```text
+Create Markdown
+      ↓
+Update Manifest
+      ↓
+FAIL
+      ↓
+Delete Markdown
+```
 
-atau skeleton.
+Tujuannya agar:
 
-Jangan membuat loading animation kompleks.
+```text
+public/docs
+```
 
----
+dan:
 
-49. Browser Support
+```text
+manifest.json
+```
 
-Target:
-
-- Chrome
-- Edge
-- Firefox
-- Safari
-- mobile browser modern
-
-Tidak perlu mendukung browser lama yang sudah obsolete.
-
----
-
-50. Performance
-
-Karena hanya static documentation:
-
-Target:
-
-- initial load cepat
-- tidak ada backend request selain asset/Markdown
-- tidak ada framework runtime besar
-- lazy-load image jika memungkinkan
-- jangan memuat library yang tidak digunakan
-- jangan memuat seluruh syntax language jika tidak dibutuhkan
+tetap konsisten.
 
 ---
 
-51. SEO & Metadata
+# 16. Update Documentation
 
-Tambahkan:
+Developer dapat melakukan Edit.
 
-<title>System Documentation</title>
-<meta name="description" content="System documentation">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+Minimal metadata yang dapat diedit:
 
-Jika dokumentasi tidak ditujukan untuk public search engine, tambahkan konfigurasi untuk mencegah indexing jika diperlukan.
+```text
+Title
+Slug
+Description
+Date
+Markdown File
+```
 
----
+Jika Markdown file tidak diganti:
 
-52. Favicon
+```text
+Existing .md
+    ↓
+Keep existing file
+```
 
-Sediakan favicon sederhana.
+Jika Markdown file diganti:
 
-Minimal:
-
-public/favicon.svg
-
-Gunakan icon sederhana yang merepresentasikan documentation.
-
----
-
-53. Print Support
-
-Sebagai enhancement, tambahkan print stylesheet.
-
-Jika user melakukan:
-
-Ctrl + P
-
-dokumentasi harus menjadi versi print-friendly.
-
-Sembunyikan:
-
-- navbar
-- theme switcher
-- TOC jika tidak diperlukan
-- floating buttons
-- copy buttons
-
-Pertahankan:
-
-- title
-- content
-- images
-- code
-- tables
+```text
+New .md
+    ↓
+Replace existing .md
+```
 
 ---
 
-54. Sample Markdown
+# 17. Slug Change
 
-Project harus menyediakan sample Markdown yang menunjukkan semua komponen.
+Jika developer mengubah slug:
 
-Contoh minimal:
+```text
+old-slug
+```
 
-# System Update
+menjadi:
 
-Dokumentasi perubahan sistem.
+```text
+new-slug
+```
 
-## Overview
+pastikan:
 
-Penjelasan perubahan.
+```text
+old markdown file
+```
 
-## Important
+juga di-rename menjadi:
 
-> [!IMPORTANT]
-> Perubahan ini wajib dilakukan.
+```text
+new-slug.md
+```
 
-## Inline Code
+dan manifest diperbarui:
 
-Gunakan `APP_ENV=production`.
+```json
+{
+  "slug": "new-slug",
+  "file": "/docs/new-slug.md"
+}
+```
 
-## Code
-
-```php
-$user = User::find($id);
-
-return $user;
-
-List
-
-- Item pertama
-- Item kedua
-- Item ketiga
-
-Table
-
-Feature| Before| After
-Login| Old| New
-Dashboard| Basic| Improved
-
-Image
-
-"Dashboard" (./images/dashboard.png)
-
-Links
-
-"Open Documentation" (https://example.com)
-
-
-Sample Markdown harus digunakan sebagai visual regression/demo page.
+Jangan meninggalkan file lama sebagai orphan.
 
 ---
 
-# 55. Acceptance Criteria
+# 18. Delete Documentation
 
-Project dianggap selesai apabila:
+Developer dapat menghapus dokumentasi.
 
-### Markdown
+Delete harus menghapus:
 
-- [ ] Markdown dapat di-load dari file `.md`
-- [ ] Heading bekerja
-- [ ] Paragraph bekerja
-- [ ] Bold/italic bekerja
-- [ ] Inline code memiliki custom styling
-- [ ] Code block bekerja
-- [ ] Syntax highlighting bekerja
-- [ ] List bekerja
-- [ ] Table bekerja
-- [ ] Blockquote bekerja
-- [ ] Image bekerja
-- [ ] Link bekerja
-- [ ] Horizontal rule bekerja
+```text
+manifest entry
+```
 
-### UI
+dan:
 
-- [ ] Navbar tersedia
-- [ ] Dark/light mode tersedia
-- [ ] Theme preference tersimpan
-- [ ] Layout responsive
-- [ ] Typography menggunakan General
-- [ ] TOC tersedia
-- [ ] Smooth scrolling bekerja
-- [ ] Copy code bekerja
-- [ ] Back-to-top tersedia
-- [ ] Loading state tersedia
-- [ ] Error state tersedia
+```text
+public/docs/<slug>.md
+```
 
-### Build
+Contoh:
 
-- [ ] `npm run dev` bekerja
-- [ ] `npm run build` bekerja
-- [ ] `dist/` berhasil dibuat
-- [ ] `dist/` dapat dijalankan melalui static web server
-- [ ] Tidak membutuhkan Node.js di production
-- [ ] Tidak membutuhkan database
-- [ ] Tidak membutuhkan backend
+```text
+Delete:
+
+pembaruan-products
+```
+
+Maka:
+
+```text
+public/docs/pembaruan-products.md
+```
+
+dihapus.
+
+Dan entry terkait di:
+
+```text
+manifest.json
+```
+
+juga dihapus.
 
 ---
 
-# 56. Recommended MVP Priority
+# 19. Delete Confirmation
 
-Agent coding harus mengerjakan berdasarkan prioritas berikut.
+Jangan langsung menghapus dokumentasi ketika tombol Delete ditekan.
 
-## Phase 1 — Core
+Tampilkan confirmation:
 
-1. Vite setup
-2. Tailwind setup
-3. Markdown loading
-4. Marked integration
-5. DOMPurify
-6. Basic Markdown styling
-7. General font
-8. Responsive layout
+```text
+Delete Documentation?
 
-## Phase 2 — Visual
+Pembaruan Fitur Products
 
-1. Navbar
-2. Light/dark mode
-3. Custom inline code
-4. Code block
-5. Syntax highlighting
-6. Tables
-7. Blockquote/callout
-8. Image styling
+This will remove:
+- Documentation metadata
+- Markdown file
 
-## Phase 3 — UX
+This action cannot be undone.
 
-1. TOC
-2. Smooth scrolling
-3. Copy code
-4. Back-to-top
-5. Reading progress
-6. Reading time
+[Cancel] [Delete]
+```
 
-## Phase 4 — Polish
-
-1. Loading state
-2. Error state
-3. Accessibility
-4. Print stylesheet
-5. SEO metadata
-6. Favicon
-7. Performance optimization
+Karena operasi ini benar-benar menghapus file dari local project.
 
 ---
 
-# 57. Important Architectural Constraint
+# 20. File Safety
 
-Jangan membuat project menjadi terlalu kompleks.
+Jangan mengizinkan user memasukkan path arbitrer.
 
-Ini adalah:
+Jangan menerima:
 
-**Markdown Renderer**
+```text
+../../something.md
+```
 
-bukan:
+atau:
 
-**Documentation Management System**
+```text
+../../../manifest.json
+```
+
+Slug dan filename harus di-normalize dan dibatasi pada:
+
+```text
+public/docs/
+```
+
+Tidak boleh ada path traversal.
+
+Contoh:
+
+```text
+../../
+../
+/
+\
+```
+
+harus ditolak atau tidak pernah digunakan sebagai raw filesystem path.
+
+---
+
+# 21. Important Technical Requirement
+
+Karena browser tidak dapat secara normal menulis:
+
+```text
+public/docs/
+```
+
+dan:
+
+```text
+public/manifest.json
+```
+
+secara langsung, implementasi harus menggunakan mekanisme **development-side**.
+
+Gunakan kemampuan Vite development server.
+
+Contoh arsitektur:
+
+```text
+React Admin UI
+      ↓
+Local Development API
+      ↓
+Vite Dev Server Middleware / Plugin
+      ↓
+Node.js filesystem
+      ↓
+public/docs/
+public/manifest.json
+```
+
+API ini hanya tersedia ketika:
+
+```text
+npm run dev
+```
+
+berjalan.
+
+---
+
+# 22. No Production Backend
+
+Jangan membuat Express server terpisah.
+
+Jangan membuat backend production.
+
+Jangan menambahkan database.
+
+Jangan menambahkan authentication.
+
+Gunakan Vite development server/plugin jika memungkinkan.
+
+Tujuannya:
+
+```text
+Development
+    React
+    +
+    Vite Dev Server
+    +
+    Local filesystem
+
+Production
+    Static files only
+```
+
+---
+
+# 23. Suggested Development API
+
+Endpoint internal development dapat dibuat seperti:
+
+```text
+GET    /__dev/docs
+POST   /__dev/docs
+PUT    /__dev/docs/:slug
+DELETE /__dev/docs/:slug
+```
+
+Nama endpoint bukan mandatory.
+
+Gunakan naming yang paling sesuai dengan implementation existing.
+
+Endpoint tersebut hanya boleh aktif pada development server.
+
+---
+
+# 24. File Upload Request
+
+Create request dapat mengirim:
+
+```text
+metadata
++
+markdown file
+```
+
+Contoh konsep:
+
+```text
+POST /__dev/docs
+Content-Type: multipart/form-data
+```
+
+Fields:
+
+```text
+title
+slug
+description
+date
+file
+```
+
+Vite middleware kemudian:
+
+```text
+validate request
+        ↓
+validate metadata
+        ↓
+validate file
+        ↓
+write markdown
+        ↓
+update manifest
+```
+
+---
+
+# 25. Do Not Expose Arbitrary Filesystem API
+
+Jangan membuat API seperti:
+
+```text
+POST /write-file
+{
+    "path": "../../../..."
+}
+```
+
+atau:
+
+```text
+POST /delete-file
+{
+    "path": "..."
+}
+```
+
+API harus memiliki operasi yang sangat spesifik:
+
+```text
+Create Documentation
+Update Documentation
+Delete Documentation
+```
+
+Filesystem path harus ditentukan oleh server-side implementation.
+
+---
+
+# 26. Home Page Integration
+
+Setelah Create berhasil:
+
+```text
+Documentation Management
+        ↓
+Create
+        ↓
+Success
+        ↓
+Manifest updated
+        ↓
+Documentation list refreshed
+```
+
+Home Page harus dapat melihat dokumentasi baru tanpa restart aplikasi jika memungkinkan.
+
+Namun jika Vite/static asset behavior menyebabkan perlu reload, lakukan:
+
+```text
+window.location.reload()
+```
+
+atau mekanisme refresh data yang paling sesuai.
+
+Tidak perlu melakukan build otomatis.
+
+---
+
+# 27. Build Workflow
+
+Setelah developer selesai melakukan management:
+
+```text
+npm run build
+```
+
+tetap dilakukan secara manual.
+
+Expected workflow:
+
+```text
+1. npm run dev
+
+2. Open:
+   /#/admin/documents
+
+3. Create/Edit/Delete documentation
+
+4. Verify documentation
+
+5. Stop dev server
+
+6. npm run build
+
+7. Deploy build output
+```
+
+Jangan menambahkan automatic production deployment.
+
+---
+
+# 28. Developer UX
+
+Management page sebaiknya memberikan informasi bahwa fitur ini hanya local development.
+
+Contoh subtle indicator:
+
+```text
+Development Documentation Management
+```
+
+atau:
+
+```text
+Local Development Only
+```
+
+Jangan membuat warning yang terlalu besar sehingga mengganggu.
+
+Tujuannya membantu developer memahami bahwa perubahan dilakukan langsung terhadap file project.
+
+---
+
+# 29. Table Features
+
+Tabel cukup sederhana.
+
+Kolom minimal:
+
+```text
+Title
+Slug
+Date
+Actions
+```
+
+Optional:
+
+```text
+Markdown File
+Updated At
+```
+
+Tidak perlu pagination untuk tahap pertama.
+
+Jumlah dokumentasi kemungkinan masih relatif kecil.
+
+---
+
+# 30. Search
+
+Search belum wajib.
+
+Jika implementation mudah, dapat ditambahkan simple client-side search.
+
+Namun jangan menambahkan kompleksitas seperti:
+
+```text
+server-side search
+pagination API
+database indexing
+```
+
+karena tidak diperlukan.
+
+---
+
+# 31. Existing User Reading Feature
+
+Dokumentasi yang dibuat melalui management page harus otomatis kompatibel dengan fitur yang sudah ada.
+
+Contoh:
+
+```text
+Normal:
+
+/#/pembaruan-fitur-halaman-products
+
+User Reading:
+
+/#/read/pembaruan-fitur-halaman-products
+```
+
+Semua behavior existing harus tetap berlaku.
+
+---
+
+# 32. Existing Home Page Actions
+
+Documentation card tetap memiliki fitur existing:
+
+```text
+Baca
+User Reading
+Copy Reading Link
+```
+
+Dokumentasi baru harus otomatis mendapatkan behavior yang sama.
+
+Tidak perlu membuat implementation khusus untuk document yang baru dibuat.
+
+---
+
+# 33. No Image Upload
+
+Fitur ini hanya menerima:
+
+```text
+Markdown
+```
 
 Tidak perlu:
 
 ```text
-backend
-database
-authentication
-API
-CMS
-admin dashboard
+Image upload
+Asset upload
+Attachment upload
+```
 
-Source utama harus tetap:
+Markdown tetap dapat menggunakan external image URL.
 
-Markdown file
+Contoh:
 
-Tujuan akhir:
+```markdown
+![Screenshot](https://example.com/image.png)
+```
 
-Markdown
-   ↓
-Renderer
-   ↓
-Beautiful Documentation Page
-   ↓
-Static Build
-   ↓
-Server
+Hal ini menjaga ukuran repository/build tetap kecil.
 
 ---
 
-58. Final Deliverable
+# 34. Error Handling
 
-Agent harus menghasilkan:
+Handle minimal:
 
-markdown-renderer/
+### Duplicate slug
 
-dengan:
+```text
+A documentation with this slug already exists.
+```
 
-npm install
-npm run dev
-npm run build
+### Invalid file
 
-dan production artifact:
+```text
+Only Markdown (.md) files are allowed.
+```
 
-dist/
+### File too large
 
-yang dapat langsung dipindahkan ke existing public web server.
+```text
+Markdown file must not exceed 2 MB.
+```
 
-README harus menjelaskan:
+### Empty Markdown
 
-1. Cara install
-2. Cara development
-3. Cara mengganti Markdown file
-4. Cara menambahkan gambar
-5. Cara mengganti title
-6. Cara mengganti branding
-7. Cara build
-8. Cara deploy folder "dist"
-9. Cara mengaktifkan/mengubah feature optional
+```text
+Markdown file cannot be empty.
+```
+
+### File write failure
+
+```text
+Failed to save Markdown file.
+```
+
+### Manifest write failure
+
+```text
+Failed to update manifest.
+```
+
+### Delete failure
+
+```text
+Failed to delete documentation.
+```
+
+Jangan menampilkan raw filesystem exception kepada user.
 
 ---
 
-59. Definition of Done
+# 35. Architecture Principles
 
-Project dianggap berhasil jika developer dapat melakukan:
+Implementasi harus mengikuti prinsip:
 
-1. Edit docs/documentation.md
-        ↓
-2. npm run build
-        ↓
-3. Copy dist/ ke server
-        ↓
-4. User membuka URL
-        ↓
-5. User mendapatkan documentation page
+```text
+UI
+ ↓
+Development Documentation API
+ ↓
+Filesystem
+```
 
-tanpa perlu menyentuh HTML untuk setiap perubahan dokumentasi.
+Jangan:
 
-Hasil akhirnya harus terasa seperti modern documentation viewer, bukan sekadar Markdown yang ditempel ke halaman HTML.
+```text
+UI
+ ↓
+Direct filesystem access
+```
+
+karena browser tidak memiliki akses tersebut.
+
+Dan jangan:
+
+```text
+React
+ ↓
+Production Backend
+```
+
+karena fitur ini hanya dibutuhkan pada local development.
+
+---
+
+# 36. Acceptance Criteria
+
+## Environment
+
+* [ ] Management page hanya tersedia pada development.
+* [ ] Production build tidak menyediakan management functionality.
+* [ ] Tidak ada production backend yang diperlukan.
+
+## Create
+
+* [ ] Developer dapat membuat dokumentasi.
+* [ ] Title wajib.
+* [ ] Slug dapat dibuat otomatis.
+* [ ] Slug dapat diedit.
+* [ ] Duplicate slug ditolak.
+* [ ] Description dapat disimpan.
+* [ ] Date dapat disimpan.
+* [ ] Markdown `.md` dapat di-upload.
+* [ ] Maximum file size 2 MB.
+* [ ] File kosong ditolak.
+* [ ] Markdown disimpan ke `public/docs/`.
+* [ ] Manifest diperbarui.
+
+## Read
+
+* [ ] Semua dokumentasi existing tetap muncul.
+* [ ] Dokumentasi baru muncul pada list.
+* [ ] Markdown baru dapat dirender.
+
+## Update
+
+* [ ] Metadata dapat diedit.
+* [ ] Markdown dapat diganti.
+* [ ] Slug dapat diubah.
+* [ ] File Markdown mengikuti slug baru.
+* [ ] Tidak ada orphan file.
+
+## Delete
+
+* [ ] Confirmation ditampilkan.
+* [ ] Manifest entry dihapus.
+* [ ] Markdown file dihapus.
+* [ ] Tidak meninggalkan orphan file.
+
+## Safety
+
+* [ ] Tidak ada arbitrary filesystem access.
+* [ ] Path traversal dicegah.
+* [ ] API development hanya aktif pada local development server.
+* [ ] Tidak ada credentials.
+* [ ] Tidak ada database.
+
+## Existing Features
+
+* [ ] Normal documentation mode tetap bekerja.
+* [ ] User Reading Mode tetap bekerja.
+* [ ] Copy Reading Link tetap bekerja.
+* [ ] Table of Contents tetap bekerja.
+* [ ] Code block tetap bekerja.
+* [ ] Image URL tetap bekerja.
+* [ ] Dark mode tetap bekerja.
+* [ ] Light mode tetap bekerja.
+
+## Build
+
+* [ ] `npm run build` tetap berhasil.
+* [ ] Production build tetap static.
+* [ ] Tidak ada development API yang ikut menjadi production backend.
+* [ ] Tidak ada console error.
+
+---
+
+# 37. Final Architecture
+
+Target:
+
+```text
+                    LOCAL DEVELOPMENT
+                           │
+                    npm run dev
+                           │
+                    ┌──────┴──────┐
+                    │             │
+                    ▼             ▼
+               React App     Vite Dev Server
+                    │             │
+                    │        Local API
+                    │             │
+                    └──────┬──────┘
+                           │
+                           ▼
+                    Filesystem
+                           │
+                  ┌────────┴────────┐
+                  │                 │
+                  ▼                 ▼
+          public/manifest.json   public/docs/
+                                      │
+                                  *.md files
+
+
+                    PRODUCTION
+                       │
+                  npm run build
+                       │
+                       ▼
+                  Static Build
+                       │
+                       ▼
+                Deploy as usual
+```
+
+---
+
+# 38. Final Requirement
+
+Implement fitur ini sebagai **developer convenience tool**, bukan CMS production.
+
+Tujuan akhirnya adalah mengubah workflow developer dari:
+
+```text
+Manual:
+
+1. Buat file .md
+2. Copy ke public/docs
+3. Edit manifest.json
+4. npm run build
+5. Deploy
+```
+
+menjadi:
+
+```text
+Development:
+
+1. Open Documentation Management
+2. Create/Edit/Delete documentation
+3. Verify result
+4. npm run build
+5. Deploy
+```
+
+Fitur ini harus tetap sederhana.
+
+Jangan menambahkan:
+
+* Database
+* Authentication
+* Production backend
+* Cloud storage
+* CMS architecture
+* Deployment automation
+
+karena belum diperlukan.
+
+Fokus pada:
+
+> **Mempermudah developer memanipulasi `public/docs/*.md` dan `public/manifest.json` secara lokal melalui UI, sementara production tetap menjadi static application seperti sebelumnya.**

@@ -31,6 +31,7 @@ export function useRoute() {
     mode: route.mode || 'developer',
     type: route.type,
     isHome: route.type === 'home',
+    isAdmin: route.type === 'admin',
     isReadingMode: route.mode === 'reading',
     navigate
   };

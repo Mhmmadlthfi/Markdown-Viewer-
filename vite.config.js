@@ -1,12 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { localDocsPlugin } from './vite-plugin-local-docs.js';
 
 export default defineConfig({
   base: './',
   plugins: [
     react(),
     tailwindcss(),
+    localDocsPlugin()
   ],
   build: {
     outDir: 'dist',

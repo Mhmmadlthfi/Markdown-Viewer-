@@ -1,13 +1,13 @@
 /**
  * Client-Side Router Utility
- * Handles URL parsing for Developer Mode and User Reading Mode (#/read/:slug),
- * history management, and custom navigation events.
+ * Handles URL parsing for Developer Mode, User Reading Mode (#/read/:slug),
+ * and Local Admin Management (#/admin/documents), history management, and custom navigation events.
  */
 
 export function getCurrentRoute() {
   const hash = window.location.hash.trim();
 
-  // 1. Hash routing: e.g. #/read/slug or #/slug
+  // 1. Hash routing: e.g. #/read/slug, #/admin/documents, or #/slug
   if (hash.startsWith('#/')) {
     const rawPath = hash.replace(/^#\/?/, '').split('?')[0].split('#')[0];
     return parsePathToRoute(rawPath);
@@ -48,6 +48,15 @@ function parsePathToRoute(path) {
   const cleanPath = path.replace(/^\/+|\/+$/g, '');
   if (!cleanPath || cleanPath === 'docs') {
     return { type: 'home', mode: 'developer', slug: '' };
+  }
+
+  // Admin Management Mode: /admin or /admin/documents
+  if (cleanPath === 'admin' || cleanPath === 'admin/documents' || cleanPath === 'admin/docs') {
+    return {
+      type: 'admin',
+      mode: 'developer',
+      slug: ''
+    };
   }
 
   // User Reading Mode: /read/:slug or #/read/:slug
