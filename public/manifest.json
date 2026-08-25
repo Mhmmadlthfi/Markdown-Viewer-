@@ -5,10 +5,11 @@
     {
       "slug": "update-halaman-hasil-desain-prodev",
       "file": "./docs/update-halaman-hasil-desain-prodev.md",
-      "title": "Update halaman hasil desain - Prodev",
-      "description": "Memperbarui beberapa action tombol.",
+      "title": "Update Tampilan & Alur Halaman Hasil Desain — Prodev",
+      "description": "Dokumentasi pembaruan alur persetujuan bertingkat dan penataan tombol aksi pada halaman Hasil Desain Prodev.",
       "date": "2026-08-24",
-      "author": "Muhammad Luthfi Wahid",
+      "version": "v1.1.0",
+      "author": "Muhammad Lutfi Wahid",
       "category": "Feature"
     },
     {
