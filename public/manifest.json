@@ -3,6 +3,16 @@
   "siteDescription": "Mini Markdown Renderer & Documentation Viewer",
   "documents": [
     {
+      "slug": "panduan-lengkap-project",
+      "file": "./docs/panduan-lengkap-project.md",
+      "title": "Panduan Lengkap & Penjelasan Codebase Project",
+      "description": "Panduan ramah pemula yang menjelaskan perjalanan project, fitur utama, cara kerja sistem, struktur kode, dan langkah deployment.",
+      "date": "25 Agustus 2026",
+      "version": "v3.0.0",
+      "author": "Antigravity Pair Programmer",
+      "category": "Guide"
+    },
+    {
       "slug": "update-dashboard",
       "file": "./docs/update-dashboard.md",
       "title": "Update Dashboard & Real-time Metrics",
