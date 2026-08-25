@@ -3,6 +3,16 @@
   "siteDescription": "Mini Markdown Renderer & Documentation Viewer",
   "documents": [
     {
+      "slug": "update-sistem-prodev",
+      "file": "./docs/update-sistem-prodev.md",
+      "title": "Update Sistem Prodev",
+      "description": "Penyesuaian sistem prodev",
+      "date": "2026-08-25",
+      "version": "-",
+      "author": "Muhammad Luthfi Wahid",
+      "category": "Feature"
+    },
+    {
       "slug": "panduan-lengkap-project",
       "file": "./docs/panduan-lengkap-project.md",
       "title": "Panduan Lengkap & Penjelasan Codebase Project",

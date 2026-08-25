@@ -30,7 +30,7 @@ export function DocumentationPage({ slug, mode = 'developer' }) {
 
   if (loading) {
     return (
-      <PageLayout isDocView={true} mode={mode} headings={[]}>
+      <PageLayout layout="reading" isDocView={true} mode={mode} headings={[]}>
         <LoadingSkeleton />
       </PageLayout>
     );
@@ -39,17 +39,17 @@ export function DocumentationPage({ slug, mode = 'developer' }) {
   if (error) {
     if (error.type === 'NOT_FOUND') {
       return (
-        <PageLayout isDocView={false} mode={mode}>
+        <PageLayout layout="reading" isDocView={false} mode={mode}>
           <NotFound slug={slug} onBackHome={() => navigateTo('')} />
         </PageLayout>
       );
     }
 
     return (
-      <PageLayout isDocView={false} mode={mode}>
+      <PageLayout layout="reading" isDocView={false} mode={mode}>
         <div className="my-8 p-6 rounded-2xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 text-red-900 dark:text-red-300">
           <div className="flex items-start space-x-3">
-            <svg className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
             <div>
@@ -83,7 +83,7 @@ export function DocumentationPage({ slug, mode = 'developer' }) {
   }
 
   return (
-    <PageLayout isDocView={true} mode={mode} headings={headings}>
+    <PageLayout layout="reading" isDocView={true} mode={mode} headings={headings}>
       <DocumentHeader document={docMeta} rawMarkdown={rawMarkdown} />
       <MarkdownRenderer html={html} />
       <DocumentNavigation previous={prevDoc} next={nextDoc} mode={mode} />

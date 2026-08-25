@@ -1,517 +1,1323 @@
-# Improvement — Code Block Font Customization
+# Improvement — Layout, Pagination, Navigation & Footer Refinement
 
 ## 1. Overview
 
-Lakukan improvement pada typography **code block** pada Markdown Documentation Renderer.
+Lakukan improvement pada layout dan UX aplikasi Markdown Documentation Renderer.
 
-Saat ini code block masih menggunakan font code/default monospace yang digunakan oleh aplikasi.
+Secara fungsional fitur **Documentation Management** saat ini sudah berjalan dengan baik, termasuk CRUD.
 
-Saya ingin mengubah font khusus untuk **code block** menjadi:
+Namun terdapat beberapa penyesuaian UX/layout yang diperlukan.
 
-```text
-Source Code Pro
-```
+Fokus improvement kali ini:
 
-Tujuannya agar tampilan source code lebih nyaman dibaca dan lebih sesuai dengan preferensi visual yang diinginkan.
-
----
-
-# 2. Important Scope
-
-Perubahan ini **hanya berlaku untuk Code Block**, bukan seluruh elemen code.
-
-Yang dimaksud Code Block adalah fenced Markdown code seperti:
-
-```javascript
-const user = await getUser();
-
-console.log(user);
-```
-atau:
-
-```php
-$user = User::find($id);
-```
-
-Sedangkan **inline code** seperti:
-
-```markdown
-Gunakan method `find()` untuk mengambil data.
-```
-
-TIDAK perlu diubah font-nya.
+1. Memisahkan layout antara halaman management dan halaman documentation/reading.
+2. Memperlebar Home Page.
+3. Memperlebar Documentation Management Page.
+4. Mempertahankan layout sempit pada Documentation Page.
+5. Menambahkan pagination pada Documentation Management.
+6. Menambahkan pagination pada list documentation di Home Page.
+7. Menambahkan navigasi Home ↔ Documentation Management.
+8. Menyesuaikan posisi toast notification.
+9. Menyesuaikan footer.
+10. Memperbarui `README.md`.
 
 ---
 
-# 3. Expected Result
+# 2. IMPORTANT — Inspect Codebase First
 
-### Code Block
+Sebelum melakukan perubahan apa pun, **pahami struktur codebase terlebih dahulu**.
 
-Gunakan:
+Jangan langsung membuat component/layout baru.
 
-```text
-Source Code Pro
-```
+Inspect minimal:
 
-Contoh:
+- Routing
+- Layout components
+- DocumentationPage
+- HomePage
+- Documentation Management Page
+- Sidebar
+- Navbar/Header
+- Footer
+- Toast/Notification component
+- Documentation card component
+- Documentation table component
+- Pagination jika sudah tersedia
+- Responsive utilities
+- Tailwind configuration
+- Global CSS
+- Existing theme/dark mode implementation
 
-```text
-┌──────────────────────────────────────────┐
-│ const user = await User.find(id);        │
-│                                          │
-│ console.log(user);                       │
-└──────────────────────────────────────────┘
-```
+Cari tahu layout saat ini digunakan oleh component apa.
 
-Typography code di dalam block harus menggunakan:
+Secara khusus, identifikasi mengapa Documentation Page memiliki content width yang terbatas.
 
-```css
-font-family: 'Source Code Pro', monospace;
-```
+Tujuan utama:
 
-atau pendekatan Tailwind/theme yang setara.
-
----
-
-# 4. Inline Code
-
-Jangan mengubah typography inline code.
-
-Contoh:
-
-```markdown
-Gunakan `User::find()` untuk mengambil data.
-```
-
-Inline code harus tetap menggunakan styling existing.
-
-Jangan menerapkan:
-
-```text
-Source Code Pro
-```
-
-ke seluruh elemen:
-
-```css
-code
-```
-
-jika selector tersebut juga memengaruhi inline code.
-
-Prioritaskan selector/class khusus untuk code block.
+> Reuse existing architecture jika memungkinkan dan hindari duplicate layout implementation.
 
 ---
 
-# 5. Font Loading
+# 3. Current Problem
 
-Periksa terlebih dahulu bagaimana project saat ini mengelola font.
-
-Jika project menggunakan CDN untuk font, gunakan CDN yang sesuai untuk:
+Saat ini layout yang digunakan oleh Documentation Page juga diterapkan pada halaman:
 
 ```text
-Source Code Pro
+Home Page
+Admin / Documents
 ```
 
-Jika project sudah memiliki mekanisme font loading yang dapat digunakan kembali, prioritaskan mekanisme tersebut.
+Documentation Page memang membutuhkan content width yang terbatas karena digunakan untuk membaca dokumentasi.
 
-Jangan menambahkan dependency JavaScript baru hanya untuk font.
+Namun layout tersebut tidak cocok untuk halaman management.
 
-Font hanya membutuhkan CSS/font loading.
+Akibatnya:
+
+```text
+Admin Documents
+        ↓
+Content width terlalu sempit
+        ↓
+Table terlihat sempit
+        ↓
+UX management menjadi kurang baik
+```
+
+Toast notification juga ikut berada di dalam area layout yang terbatas sehingga walaupun secara posisi sudah menggunakan:
+
+```text
+top-right
+```
+
+secara visual tidak benar-benar berada di pojok kanan atas viewport.
 
 ---
 
-# 6. Recommended Font
+# 4. Target Layout Architecture
 
-Gunakan:
+Buat dua kategori layout.
 
-```text
-Source Code Pro
-```
+## A. Wide Application Layout
 
-Prioritaskan weight yang sesuai untuk code readability.
-
-Default recommendation:
+Digunakan oleh:
 
 ```text
-400
+Home Page
+Documentation Management
 ```
 
-Untuk syntax highlighting atau emphasis, weight lain boleh digunakan jika memang sudah didukung oleh syntax highlighting/theme yang digunakan.
+Layout harus menggunakan area horizontal yang lebih lebar.
 
-Jangan membuat seluruh code block menjadi bold.
+Konsep:
+
+```text
+┌───────────────────────────────────────────────────────────────┐
+│ Navbar                                                        │
+├───────────────────────────────────────────────────────────────┤
+│                                                               │
+│                    WIDE CONTENT AREA                          │
+│                                                               │
+│                                                               │
+│                                                               │
+└───────────────────────────────────────────────────────────────┘
+```
+
+Lebar mengikuti pola umum aplikasi management/system dashboard.
+
+Tidak perlu membuat full-width secara ekstrem jika existing design memiliki horizontal padding.
+
+Tetap berikan:
+
+- Horizontal padding
+- Responsive max-width yang lebar jika diperlukan
+- Comfortable spacing
+
+Namun jangan gunakan narrow reading width.
 
 ---
 
-# 7. Tailwind Compatibility
+# 5. Documentation Reading Layout
 
-Project menggunakan Tailwind CSS.
+Documentation Page harus **tetap menggunakan layout existing**.
 
-Gunakan pendekatan yang paling konsisten dengan konfigurasi Tailwind yang sudah ada.
+Jangan memperlebar Documentation Page.
 
-Jika memungkinkan, definisikan font melalui theme/configuration sehingga dapat digunakan sebagai utility.
+Layout ini sudah dianggap nyaman untuk membaca dokumentasi.
+
+Konsep:
+
+```text
+┌───────────────────────────────────────────────────────────────┐
+│ Navbar                                                        │
+├───────────────────────────────────────────────────────────────┤
+│                                                               │
+│                    ┌───────────────────┐                      │
+│                    │ Documentation     │                      │
+│                    │ Content           │                      │
+│                    │                   │                      │
+│                    │                   │                      │
+│                    └───────────────────┘                      │
+│                                                               │
+└───────────────────────────────────────────────────────────────┘
+```
+
+Pertahankan:
+
+- Reading width
+- Typography
+- Markdown readability
+- Existing spacing
+- Existing sidebar relationship
+- Existing Documentation Page structure
+
+**Jangan melakukan redesign terhadap Documentation Page.**
+
+---
+
+# 6. Layout Rule
+
+Target akhir:
+
+| Page | Layout |
+|---|---|
+| Home Page | Wide |
+| Admin / Documents | Wide |
+| Documentation Page | Existing narrow reading layout |
+| User Reading Mode | Existing Documentation Page layout |
+
+Prinsip:
+
+```text
+Management UI
+    ↓
+Wide Layout
+
+Reading UI
+    ↓
+Narrow Reading Layout
+```
+
+---
+
+# 7. Do Not Duplicate Layout Unnecessarily
+
+Jika saat ini terdapat component seperti:
+
+```text
+Layout
+DocumentationLayout
+AppLayout
+MainLayout
+```
+
+inspect terlebih dahulu.
+
+Jika memungkinkan, gunakan existing layout architecture dengan memberikan variant/prop atau membuat layout abstraction yang lebih tepat.
 
 Contoh konsep:
 
 ```text
-font-code
+ApplicationLayout
+├── Wide content
+└── Reading content
 ```
 
-yang menghasilkan:
+atau struktur lain yang lebih sesuai dengan codebase existing.
 
-```css
-font-family: 'Source Code Pro', monospace;
+Jangan membuat:
+
+```text
+HomeLayout.jsx
+AdminLayout.jsx
+DocumentationLayout.jsx
+AnotherLayout.jsx
 ```
 
-Namun jangan memaksakan perubahan Tailwind configuration jika custom CSS yang sederhana sudah lebih sesuai dengan architecture existing.
+jika sebenarnya dapat diselesaikan dengan architecture existing.
+
+Prioritaskan maintainability.
 
 ---
 
-# 8. Code Block Selector
+# 8. Toast Notification
 
-Sebelum implementasi, inspect terlebih dahulu hasil HTML dari Markdown renderer.
+Toast notification saat ini secara visual sudah menggunakan posisi:
 
-Cari struktur actual code block.
-
-Contoh kemungkinan:
-
-```html
-<pre>
-    <code class="language-javascript">
-        ...
-    </code>
-</pre>
+```text
+top-right
 ```
 
-Jika struktur tersebut digunakan, styling sebaiknya diarahkan secara spesifik pada code block:
+Namun karena toast berada di dalam container/layout yang memiliki width terbatas, posisinya tidak benar-benar berada di pojok kanan atas viewport.
+
+Toast harus diposisikan relatif terhadap:
+
+```text
+viewport
+```
+
+bukan:
+
+```text
+documentation content container
+```
+
+Target:
+
+```text
+┌───────────────────────────────────────────────────────────────┐
+│                                             ┌───────────────┐ │
+│                                             │ Success!      │ │
+│                                             └───────────────┘ │
+│                                                               │
+│                                                               │
+└───────────────────────────────────────────────────────────────┘
+```
+
+Toast harus:
+
+- Top-right viewport
+- Memiliki fixed positioning jika sesuai architecture
+- Tidak dipengaruhi max-width content
+- Tidak terpotong oleh container
+- Tetap responsive
+
+Contoh konsep:
 
 ```css
-pre code {
-    font-family: 'Source Code Pro', monospace;
-}
+position: fixed;
+top: ...;
+right: ...;
 ```
 
-Namun sesuaikan dengan struktur actual project.
-
-Jangan mengubah selector secara global jika selector tersebut juga digunakan oleh inline code.
+Namun gunakan styling/approach yang konsisten dengan existing implementation.
 
 ---
 
-# 9. Preserve Syntax Highlighting
+# 9. Toast Behavior
 
-Perubahan font tidak boleh merusak syntax highlighting.
+Jangan mengubah behavior toast yang sudah ada kecuali diperlukan.
 
-Existing syntax highlighting harus tetap berfungsi:
+Pertahankan:
 
-* JavaScript
-* TypeScript
-* PHP
-* HTML
-* CSS
-* JSON
-* Bash
-* SQL
-* dan language lain yang sudah didukung
+- Success
+- Error
+- Warning
+- Info
+- Auto dismiss
+- Existing animation
+- Existing styling
+
+Improvement utama:
+
+> **Perbaiki positioning agar benar-benar relatif terhadap viewport.**
+
+---
+
+# 10. Documentation Management Pagination
+
+Pada:
+
+```text
+/admin/documents
+```
+
+tambahkan pagination pada table.
+
+Maximum:
+
+```text
+5 documents per page
+```
 
 Contoh:
+
+```text
+Page 1
+
+1. Documentation A
+2. Documentation B
+3. Documentation C
+4. Documentation D
+5. Documentation E
+
+[Previous] [1] [2] [3] [Next]
+```
+
+---
+
+# 11. Management Pagination Requirements
+
+Pagination harus:
+
+- Maximum 5 rows per page
+- Previous button
+- Next button
+- Page number
+- Current page indicator
+- Disabled state ketika tidak tersedia
+- Responsive
+
+Jika hanya terdapat 5 atau kurang data:
+
+```text
+Pagination
+```
+
+boleh disembunyikan.
+
+---
+
+# 12. Management Pagination State
+
+Pagination sebaiknya menggunakan client-side pagination.
+
+Tidak diperlukan:
+
+- Backend pagination
+- API pagination
+- Database pagination
+
+Karena manifest documentation masih relatif kecil.
+
+Konsep:
+
+```text
+All documents
+      ↓
+slice()
+      ↓
+5 documents
+      ↓
+Render table
+```
+
+---
+
+# 13. Management Pagination Example
+
+Jika terdapat 13 dokumentasi:
+
+```text
+Page 1 → 5 documents
+Page 2 → 5 documents
+Page 3 → 3 documents
+```
+
+Pagination:
+
+```text
+[Previous] [1] [2] [3] [Next]
+```
+
+---
+
+# 14. Home Page Documentation Pagination
+
+Tambahkan pagination pada list documentation card di Home Page.
+
+Maximum:
+
+```text
+6 documentation cards per page
+```
+
+Layout:
+
+```text
+3 columns × 2 rows
+```
+
+Desktop:
+
+```text
+┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+│ Card 1      │ │ Card 2      │ │ Card 3      │
+└─────────────┘ └─────────────┘ └─────────────┘
+
+┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+│ Card 4      │ │ Card 5      │ │ Card 6      │
+└─────────────┘ └─────────────┘ └─────────────┘
+```
+
+---
+
+# 15. Home Pagination
+
+Gunakan client-side pagination.
+
+Maximum:
+
+```text
+6 documents
+```
+
+per page.
+
+Contoh 14 dokumentasi:
+
+```text
+Page 1 → 6
+Page 2 → 6
+Page 3 → 2
+```
+
+Pagination:
+
+```text
+[Previous] [1] [2] [3] [Next]
+```
+
+---
+
+# 16. Responsive Home Pagination
+
+Pada desktop:
+
+```text
+3 columns × 2 rows
+```
+
+Pada viewport yang lebih kecil, ikuti responsive grid existing.
+
+Jangan memaksakan:
+
+```text
+3 columns
+```
+
+pada mobile.
+
+Contoh:
+
+```text
+Desktop:
+3 columns
+
+Tablet:
+2 columns
+
+Mobile:
+1 column
+```
+
+Namun jumlah maksimal item tetap:
+
+```text
+6 cards per page
+```
+
+---
+
+# 17. Home Page Pagination Position
+
+Pagination harus berada setelah list documentation.
+
+Contoh:
+
+```text
+Documentation Cards
+
+┌──────┐ ┌──────┐ ┌──────┐
+│      │ │      │ │      │
+└──────┘ └──────┘ └──────┘
+
+┌──────┐ ┌──────┐ ┌──────┐
+│      │ │      │ │      │
+└──────┘ └──────┘ └──────┘
+
+        [1] [2] [3]
+```
+
+Gunakan spacing yang nyaman.
+
+---
+
+# 18. Home → Documentation Management
+
+Tambahkan tombol pada Home Page untuk menuju:
+
+```text
+/admin/documents
+```
+
+Tombol ini merupakan:
+
+```text
+Developer / Admin action
+```
+
+dan bukan fitur untuk user reading.
+
+---
+
+# 19. Development-Only Home Management Button
+
+Prioritaskan agar tombol:
+
+```text
+Documentation Management
+```
+
+hanya muncul pada:
+
+```text
+Development environment
+```
+
+Gunakan:
 
 ```javascript
-const user = await User.find(id);
-console.log(user);
+import.meta.env.DEV
 ```
 
-Syntax highlighting:
+jika project menggunakan Vite seperti yang diharapkan.
 
-```text
-tetap sama
-```
+Konsep:
 
-Yang berubah hanya:
-
-```text
-font family
-```
-
----
-
-# 10. Preserve Existing Code Block Styling
-
-Jangan melakukan redesign code block.
-
-Pertahankan seluruh styling existing seperti:
-
-* Background
-* Border
-* Border radius
-* Padding
-* Syntax highlighting colors
-* Language label
-* Copy button
-* Line numbers jika ada
-* Horizontal scrolling
-* Vertical scrolling jika ada
-* Hover state
-* Dark mode
-* Light mode
-
-Improvement ini hanya mengubah typography/font.
-
----
-
-# 11. Dark Mode
-
-Pastikan `Source Code Pro` bekerja dengan baik pada:
-
-```text
-Light Mode
-Dark Mode
-```
-
-Tidak perlu membuat font berbeda untuk masing-masing theme.
-
-Yang boleh berbeda tetap:
-
-```text
-color
-background
-syntax highlighting
-```
-
-sesuai existing theme.
-
-Font tetap:
-
-```text
-Source Code Pro
-```
-
----
-
-# 12. Font Rendering
-
-Perhatikan readability.
-
-Source code biasanya memiliki karakter seperti:
-
-```text
-0 O
-1 l I
-{ }
-[ ]
-( )
-=> 
-::
-```
-
-Pastikan font rendering tetap nyaman dan tidak terlalu kecil.
-
-Jangan mengubah:
-
-```text
-font-size
-line-height
-letter-spacing
-```
-
-kecuali memang diperlukan untuk membuat Source Code Pro terlihat proporsional dengan styling existing.
-
-Jika existing typography sudah terlihat baik setelah font diganti, jangan melakukan perubahan tambahan.
-
----
-
-# 13. Responsive Behavior
-
-Pastikan perubahan font tidak merusak responsive behavior.
-
-Code block harus tetap dapat:
-
-* Horizontal scroll
-* Dibaca pada layar kecil
-* Tidak menyebabkan page overflow
-
-Contoh pada mobile:
-
-```text
-┌──────────────────────────┐
-│ const user = await ... → │
-│                          │
-└──────────────────────────┘
-```
-
-Gunakan behavior scrolling existing.
-
-Jangan mengubah overflow behavior hanya karena perubahan font.
-
----
-
-# 14. Font Loading Performance
-
-Karena aplikasi merupakan static documentation renderer, hindari loading font yang tidak diperlukan.
-
-Jika menggunakan Google Fonts atau CDN, hanya load weight/style yang benar-benar digunakan.
-
-Prioritaskan:
-
-```text
-Source Code Pro Regular 400
-```
-
-Jika syntax highlighting membutuhkan weight lain, tambahkan hanya jika diperlukan.
-
-Jangan load seluruh variant Source Code Pro.
-
----
-
-# 15. Fallback
-
-Tetap gunakan fallback monospace.
-
-Contoh:
-
-```css
-font-family: 'Source Code Pro', monospace;
-```
-
-Jika Source Code Pro gagal dimuat, browser tetap harus menggunakan:
-
-```text
-monospace
-```
-
-sehingga code block tidak kehilangan typography yang sesuai.
-
----
-
-# 16. Avoid Global Code Styling
-
-Jangan melakukan perubahan seperti:
-
-```css
-* {
-    font-family: 'Source Code Pro';
+```javascript
+if (import.meta.env.DEV) {
+    showManagementButton();
 }
+```
+
+Pada production:
+
+```text
+npm run build
+```
+
+tombol tidak ditampilkan.
+
+---
+
+# 20. If Development Detection Is Already Abstracted
+
+Jika codebase sudah memiliki utility seperti:
+
+```text
+isDevelopment
+environment
+config
+```
+
+gunakan abstraction tersebut.
+
+Jangan membuat environment detection baru jika sudah tersedia.
+
+---
+
+# 21. Home → Admin Button Placement
+
+Agent dipersilakan menentukan placement terbaik setelah memahami existing Home Page.
+
+Kemungkinan:
+
+```text
+Navbar
 ```
 
 atau:
 
-```css
-code {
-    font-family: 'Source Code Pro';
-}
+```text
+Page header
 ```
 
-jika selector tersebut menyebabkan inline code ikut berubah.
-
-Target hanya:
+atau:
 
 ```text
-Markdown Code Block
+Developer actions
+```
+
+Prioritaskan konsistensi visual.
+
+Button harus mudah ditemukan oleh developer tetapi tidak mengganggu user experience.
+
+---
+
+# 22. Admin → Home Navigation
+
+Pada:
+
+```text
+/admin/documents
+```
+
+tambahkan tombol:
+
+```text
+Home
+```
+
+yang mengarah ke Home Page.
+
+Contoh:
+
+```text
+Documentation Management
+
+[← Home]                         [+ New Documentation]
+```
+
+Placement bebas selama konsisten dengan existing design.
+
+---
+
+# 23. Navigation Behavior
+
+Gunakan router existing.
+
+Jangan menggunakan:
+
+```javascript
+window.location.href
+```
+
+jika project sudah memiliki client-side router.
+
+Gunakan mekanisme navigation yang sudah digunakan project.
+
+Target:
+
+```text
+Home
+   ↓
+/#/
+
+Documentation Management
+   ↓
+#/admin/documents
 ```
 
 ---
 
-# 17. Example
+# 24. Footer Improvement
 
-Input Markdown:
+Footer perlu disederhanakan dan disesuaikan.
 
-````markdown
-# Example
-
-Gunakan method `User::find()` untuk mengambil user.
-
-```php
-$user = User::find($id);
-
-if ($user) {
-    return $user;
-}
-```
-````
-
-Expected:
+Saat ini terdapat text:
 
 ```text
-Inline code
-User::find()
+Built with React, Vite, Tailwind CSS & Marked
+```
+
+Hapus text tersebut.
+
+Jangan menampilkan technology stack sebagai footer credit.
+
+---
+
+# 25. Footer Watermark
+
+Tambahkan watermark/name:
+
+```text
+Muhammad Lutfi Wahid
+```
+
+Contoh:
+
+```text
+© Muhammad Lutfi Wahid
+```
+
+atau desain yang lebih minimal sesuai existing footer.
+
+Nama tersebut harus menjadi bagian dari footer secara visual.
+
+---
+
+# 26. GitHub Footer Link
+
+Tambahkan GitHub icon pada footer.
+
+Ketika icon diklik, arahkan ke:
+
+```text
+https://github.com/Mhmmadlthfi
+```
+
+Gunakan icon library yang sudah digunakan project jika tersedia.
+
+Jika belum ada icon library yang sesuai, gunakan approach yang paling ringan dan konsisten.
+
+Jangan menambahkan dependency besar hanya untuk satu icon jika tidak diperlukan.
+
+---
+
+# 27. GitHub Link Behavior
+
+GitHub link:
+
+```text
+https://github.com/Mhmmadlthfi
+```
+
+harus:
+
+- Valid
+- Clickable
+- Accessible
+- Memiliki `aria-label`
+- Memiliki appropriate tooltip/title jika sesuai
+
+Jika membuka tab baru, gunakan:
+
+```html
+target="_blank"
+rel="noopener noreferrer"
+```
+
+---
+
+# 28. Suggested Footer
+
+Contoh:
+
+```text
+──────────────────────────────────────────────────────────────
+
+© 2026 Muhammad Lutfi Wahid                         [GitHub Icon]
+
+──────────────────────────────────────────────────────────────
+```
+
+Namun agent bebas melakukan refinement selama:
+
+- Nama terlihat
+- GitHub icon tersedia
+- GitHub mengarah ke repository/profile yang benar
+- Existing design language tetap konsisten
+
+---
+
+# 29. Footer Across Pages
+
+Footer harus tetap konsisten pada:
+
+- Home Page
+- Documentation Management
+- Documentation Page
+
+Jangan membuat footer berbeda per page kecuali architecture existing memang mengharuskannya.
+
+---
+
+# 30. README.md Update
+
+Perbarui:
+
+```text
+README.md
+```
+
+README tidak perlu menjelaskan seluruh source code secara detail.
+
+Fokus pada overview project.
+
+Minimal jelaskan:
+
+## Project
+
+Project ini adalah:
+
+> Aplikasi frontend untuk merender dan mengelola dokumentasi berbasis Markdown dengan tampilan modern.
+
+---
+
+## Main Features
+
+Contoh:
+
+- Markdown documentation renderer
+- Documentation management pada development environment
+- User Reading Mode
+- Documentation navigation
+- Table of Contents
+- Syntax highlighting
+- Dark/Light mode
+- Responsive UI
+- External image support
+- Local Markdown management
+
+Sesuaikan dengan fitur aktual project.
+
+---
+
+## Tech Stack
+
+Cantumkan technology yang benar-benar digunakan.
+
+Contoh:
+
+```text
+React
+Vite
+Tailwind CSS
+Marked
+```
+
+Jangan mengklaim library yang sebenarnya tidak digunakan.
+
+---
+
+## Development
+
+Berikan instruksi minimal:
+
+```bash
+npm install
+npm run dev
+```
+
+---
+
+## Build
+
+```bash
+npm run build
+```
+
+Jelaskan bahwa hasil build digunakan untuk deployment static.
+
+---
+
+## Documentation Management
+
+README perlu menjelaskan secara singkat:
+
+> Documentation Management hanya tersedia pada development environment dan digunakan untuk mengelola file Markdown di `public/docs` serta metadata pada `public/manifest.json`.
+
+Contoh workflow:
+
+```text
+npm run dev
+        ↓
+Documentation Management
+        ↓
+Create / Edit / Delete
+        ↓
+npm run build
+        ↓
+Deploy
+```
+
+---
+
+# 31. README Accuracy
+
+Jangan menulis dokumentasi berdasarkan asumsi.
+
+Setelah memahami codebase, pastikan README menggambarkan implementation aktual.
+
+Jangan menambahkan:
+
+- Backend jika tidak ada
+- Database jika tidak ada
+- Authentication jika tidak ada
+- Cloud storage jika belum digunakan
+- Deployment provider tertentu jika tidak menjadi requirement
+
+---
+
+# 32. Preserve Existing Documentation Page
+
+Ini sangat penting.
+
+Jangan melakukan perubahan layout terhadap Documentation Page.
+
+Pertahankan:
+
+```text
+Documentation Page
     ↓
-Existing inline-code font/style
+Existing narrow reading layout
 ```
 
-Sedangkan:
+Termasuk:
+
+- Content width
+- Typography
+- Sidebar
+- Table of Contents
+- Markdown rendering
+- Code block
+- Inline code
+- User Reading Mode
+- Header anchors
+- Next / Previous behavior pada normal mode
+- Existing reading experience
+
+Improvement ini **bukan redesign Documentation Page**.
+
+---
+
+# 33. Wide Layout Design Goal
+
+Home dan Admin Documents harus terasa seperti aplikasi management.
+
+Contoh:
 
 ```text
-Code Block
-$user = User::find($id);
-
-if ($user) {
-    return $user;
-}
-    ↓
-Source Code Pro
+┌─────────────────────────────────────────────────────────────────────┐
+│ Navbar                                                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  Page Title                                                         │
+│  Description                                                       │
+│                                                                     │
+│  ┌───────────────────────────────────────────────────────────────┐  │
+│  │ Wide Content                                                  │  │
+│  │                                                               │  │
+│  │                                                               │  │
+│  └───────────────────────────────────────────────────────────────┘  │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
----
+Tidak perlu membuat content benar-benar menyentuh edge viewport.
 
-# 18. Architecture
-
-Sebelum melakukan perubahan:
-
-1. Inspect Markdown renderer.
-2. Identifikasi component yang melakukan rendering `<pre>` / `<code>`.
-3. Identifikasi apakah syntax highlighting menggunakan library tertentu.
-4. Identifikasi stylesheet yang mengatur code block.
-5. Identifikasi bagaimana font existing di-load.
-6. Implementasikan perubahan pada layer typography yang paling tepat.
-
-Jangan membuat component baru jika tidak diperlukan.
-
-Jangan mengubah Markdown parsing logic.
-
-Jangan mengubah syntax highlighting logic.
+Gunakan horizontal padding yang nyaman.
 
 ---
 
-# 19. Acceptance Criteria
+# 34. Layout Width Recommendation
 
-* [ ] Code block menggunakan `Source Code Pro`.
-* [ ] Inline code tidak ikut berubah.
-* [ ] Syntax highlighting tetap berfungsi.
-* [ ] Copy code tetap berfungsi.
-* [ ] Language label tetap berfungsi.
-* [ ] Horizontal scrolling tetap berfungsi.
-* [ ] Light Mode tetap baik.
-* [ ] Dark Mode tetap baik.
-* [ ] Responsive behavior tidak berubah.
-* [ ] Existing code block background/styling tidak berubah.
-* [ ] Tidak ada dependency JavaScript baru.
-* [ ] Font memiliki monospace fallback.
-* [ ] Production build berhasil.
-* [ ] Tidak ada console error.
+Gunakan pendekatan yang sesuai dengan existing Tailwind setup.
 
----
-
-# 20. Final Requirement
-
-Implementasikan perubahan dengan prinsip:
+Contoh konsep:
 
 ```text
-Markdown
-   ↓
-Code Block
-   ↓
-Existing Renderer
-   ↓
-Existing Syntax Highlighting
-   ↓
-Existing Styling
-   ↓
-ONLY CHANGE FONT
-   ↓
-Source Code Pro
+Documentation Page:
+max-width existing / narrow reading width
+
+Home:
+max-width wide
+
+Admin:
+max-width wide
 ```
 
-Jangan melakukan redesign terhadap code block.
+Jika menggunakan Tailwind:
 
-Tujuan improvement ini sederhana:
+```text
+max-w-*
+```
 
-> **Membuat source code pada documentation page menggunakan Source Code Pro agar lebih nyaman dan enak dibaca, tanpa mengubah behavior maupun desain code block yang sudah ada.**
+pilih ukuran yang sesuai dengan existing design.
+
+Jangan hardcode width menggunakan banyak pixel values jika utility Tailwind yang sesuai sudah tersedia.
+
+---
+
+# 35. Pagination Component Reuse
+
+Sebelum membuat pagination baru:
+
+> Periksa apakah codebase sudah memiliki pagination component atau utility yang dapat digunakan kembali.
+
+Jika belum ada, buat reusable component:
+
+```text
+Pagination
+```
+
+yang dapat digunakan oleh:
+
+```text
+Home Page
+Admin Documents
+```
+
+Contoh API konseptual:
+
+```text
+<Pagination
+    currentPage={...}
+    totalPages={...}
+    onPageChange={...}
+/>
+```
+
+Jangan membuat:
+
+```text
+HomePagination
+AdminPagination
+```
+
+jika logic dan UI sama.
+
+---
+
+# 36. Pagination Accessibility
+
+Pagination harus accessible.
+
+Minimal:
+
+- Button memiliki readable label
+- Disabled state jelas
+- Keyboard accessible
+- Current page dapat diidentifikasi
+- Tidak bergantung hanya pada icon
+
+Contoh:
+
+```text
+Previous
+Next
+```
+
+atau gunakan:
+
+```text
+aria-label="Previous page"
+aria-label="Next page"
+```
+
+---
+
+# 37. Pagination Edge Cases
+
+Handle:
+
+### No documents
+
+```text
+No documentation found.
+```
+
+Tidak perlu menampilkan pagination.
+
+### 1–5 documents
+
+Admin:
+
+```text
+No pagination
+```
+
+### 6+ documents
+
+Admin:
+
+```text
+Pagination visible
+```
+
+### 1–6 documents
+
+Home:
+
+```text
+No pagination
+```
+
+### 7+ documents
+
+Home:
+
+```text
+Pagination visible
+```
+
+---
+
+# 38. Pagination State After Data Change
+
+Perhatikan kondisi:
+
+```text
+Page 3
+```
+
+kemudian developer menghapus data sehingga page 3 tidak lagi tersedia.
+
+Pagination harus otomatis kembali ke valid page.
+
+Contoh:
+
+```text
+Before:
+Page 3 / 3
+
+Delete documents
+
+After:
+Page 2 / 2
+```
+
+Jangan membuat halaman kosong.
+
+---
+
+# 39. Preserve Existing CRUD
+
+CRUD Documentation Management saat ini sudah berjalan dengan baik.
+
+Jangan melakukan rewrite terhadap CRUD jika tidak diperlukan.
+
+Perubahan hanya pada:
+
+```text
+Layout
+Pagination
+Navigation
+Toast positioning
+Footer
+README
+```
+
+Jika CRUD perlu disentuh untuk pagination atau layout, lakukan perubahan seminimal mungkin.
+
+---
+
+# 40. Testing Checklist
+
+Setelah implementation selesai, test:
+
+## Home
+
+- [ ] Wide layout
+- [ ] Documentation cards
+- [ ] 6 cards per page
+- [ ] 3 columns × 2 rows pada desktop
+- [ ] Pagination
+- [ ] Next/Previous
+- [ ] Development-only Admin button
+- [ ] Footer
+
+## Admin
+
+- [ ] Wide layout
+- [ ] Table tidak sempit
+- [ ] Maximum 5 rows per page
+- [ ] Pagination
+- [ ] CRUD tetap berfungsi
+- [ ] Home button
+- [ ] Toast berada di top-right viewport
+- [ ] Footer
+
+## Documentation
+
+- [ ] Narrow layout tetap seperti sebelumnya
+- [ ] Tidak ikut melebar
+- [ ] Markdown renderer tetap normal
+- [ ] Sidebar tetap normal
+- [ ] TOC tetap normal
+- [ ] User Reading Mode tetap normal
+- [ ] Footer tetap normal
+
+## Responsive
+
+Test minimal:
+
+```text
+Desktop
+Tablet
+Mobile
+```
+
+Pastikan:
+
+- Table tidak menyebabkan layout rusak
+- Card grid responsive
+- Pagination tidak overflow
+- Toast tidak keluar viewport
+- Footer tetap rapi
+
+---
+
+# 41. Production Verification
+
+Build production:
+
+```bash
+npm run build
+```
+
+Kemudian pastikan:
+
+- [ ] Build berhasil
+- [ ] Tidak ada error
+- [ ] Admin button tidak muncul
+- [ ] Admin route tidak memberikan management functionality
+- [ ] Home tetap berfungsi
+- [ ] Documentation Page tetap berfungsi
+- [ ] User Reading Mode tetap berfungsi
+- [ ] Footer tetap berfungsi
+
+---
+
+# 42. Final Target
+
+Architecture visual yang diinginkan:
+
+```text
+                        APPLICATION
+                             │
+            ┌────────────────┴────────────────┐
+            │                                 │
+            ▼                                 ▼
+     MANAGEMENT UI                       READING UI
+            │                                 │
+            │                                 │
+      ┌─────┴─────┐                    Documentation
+      │           │                    Page
+      ▼           ▼                         │
+    Home        Admin                       │
+      │           │                         │
+      └─────┬─────┘                         │
+            │                               │
+            ▼                               ▼
+       WIDE LAYOUT                  NARROW READING LAYOUT
+```
+
+Dengan rule:
+
+```text
+Home
+    → Wide
+
+Admin Documents
+    → Wide
+
+Documentation Page
+    → Existing Narrow Layout
+```
+
+---
+
+# 43. Final Requirement
+
+Sebelum coding:
+
+1. Inspect seluruh struktur layout existing.
+2. Identifikasi root cause narrow layout.
+3. Identifikasi component toast.
+4. Identifikasi existing pagination possibility.
+5. Identifikasi routing architecture.
+6. Identifikasi footer component.
+7. Identifikasi environment detection.
+8. Identifikasi existing Tailwind utilities.
+
+Kemudian implementasikan improvement secara incremental.
+
+Prioritas:
+
+```text
+1. Layout separation
+2. Toast positioning
+3. Pagination
+4. Navigation
+5. Footer
+6. README
+```
+
+Jangan melakukan rewrite besar terhadap codebase.
+
+Jangan mengubah behavior Documentation Page yang sudah baik.
+
+Tujuan utama improvement ini adalah:
+
+> **Membuat Home dan Documentation Management terasa seperti halaman aplikasi management dengan layout lebar, sementara Documentation Page tetap mempertahankan narrow reading layout yang nyaman.**

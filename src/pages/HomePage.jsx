@@ -9,7 +9,7 @@ export function HomePage({ documents, siteTitle }) {
   }, [siteTitle]);
 
   return (
-    <PageLayout isDocView={false}>
+    <PageLayout layout="wide" isDocView={false}>
       <DocumentList documents={documents} />
     </PageLayout>
   );
