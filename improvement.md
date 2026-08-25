@@ -1,842 +1,492 @@
-# Improvement — User Reading Action & Copy Link on Documentation Cards
+# Bug Fix — Markdown Heading Anchor Conflicts with Hash Router
 
-## 1. Overview
+## 1. Problem
 
-Lakukan improvement pada **Home Page**, khususnya pada setiap card yang menampilkan daftar dokumentasi.
+Terdapat bug pada `DocumentationPage` pada saat user mengklik tombol/link anchor yang berada pada setiap heading Markdown.
 
-Saat ini setiap documentation card sudah memiliki tombol:
+Contoh Markdown:
 
-```text
-Baca
-````
-
-yang membuka dokumentasi dalam **normal/developer mode**.
-
-Sekarang tambahkan kemampuan untuk:
-
-1. Membuka dokumentasi langsung dalam **User Reading Mode**
-2. Menyalin URL **User Reading Mode** ke clipboard
-
-Contoh:
-
-```text
-Normal / Developer Mode
-
-/#/pembaruan-fitur-halaman-products
+```markdown
+# Panduan Lengkap & Penjelasan Codebase Project
 ```
 
-User Reading Mode:
+Heading tersebut memiliki tombol/link yang ketika diklik menghasilkan URL:
 
 ```text
-/#/read/pembaruan-fitur-halaman-products
+http://localhost:3000/#panduan-lengkap-amp-penjelasan-codebase-project
 ```
+
+URL tersebut salah untuk aplikasi ini karena project menggunakan **Hash-based SPA Router**.
+
+Akibatnya browser/router menganggap URL tersebut sebagai route:
+
+```text
+/#panduan-lengkap-amp-penjelasan-codebase-project
+```
+
+dan akhirnya aplikasi dapat mengarah ke Home Page atau route yang tidak sesuai.
 
 ---
 
-# 2. Important — Inspect Existing UI First
+# 2. Expected Behavior
 
-Sebelum melakukan perubahan kode, **inspeksi terlebih dahulu implementasi Home Page dan documentation card yang sekarang**.
-
-Pahami:
-
-* Struktur component card
-* Tombol `Baca` yang sudah ada
-* Layout card
-* Responsive behavior
-* Typography
-* Icon system yang digunakan
-* Design system/theme
-* Dark mode
-* Spacing
-* Existing hover state
-* Existing button styles
-
-Jangan langsung menambahkan dua tombol baru tanpa mempertimbangkan hierarchy dan layout.
-
-Tujuan utama improvement ini adalah:
-
-> Menambahkan fitur User Reading tanpa membuat documentation card terlihat penuh, berantakan, atau terlalu banyak tombol.
-
----
-
-# 3. Existing Behavior
-
-Saat ini card kurang lebih memiliki:
+Ketika user mengklik link pada heading Markdown:
 
 ```text
-┌──────────────────────────────────────┐
-│ Pembaruan Fitur Products             │
-│                                      │
-│ Deskripsi dokumentasi...             │
-│                                      │
-│ 25 August 2026                       │
-│                                      │
-│                         [ Baca ]     │
-└──────────────────────────────────────┘
+Panduan Lengkap & Penjelasan Codebase Project
 ```
 
-Tombol:
+URL yang dihasilkan harus mempertahankan struktur Hash Router aplikasi.
+
+Expected:
 
 ```text
-Baca
+http://localhost:3000/#/panduan-lengkap-amp-penjelasan-codebase-project
 ```
 
-harus tetap membuka:
+Perhatikan terdapat:
 
 ```text
-/#/<slug>
-```
-
-yaitu **Developer/Normal Mode**.
-
-Jangan mengubah behavior tombol `Baca`.
-
----
-
-# 4. New Features
-
-Tambahkan dua capability baru.
-
-## A. User Reading
-
-User dapat membuka dokumentasi langsung dalam User Reading Mode.
-
-Contoh:
-
-```text
-/#/read/pembaruan-fitur-halaman-products
-```
-
-Action ini harus menggunakan routing User Reading Mode yang sudah diimplementasikan sebelumnya.
-
-Jangan membuat mekanisme User Reading Mode baru.
-
-Gunakan router/mode abstraction yang sudah ada.
-
----
-
-## B. Copy User Reading Link
-
-Tambahkan action untuk menyalin URL User Reading Mode.
-
-Contoh URL yang harus disalin:
-
-```text
-https://example.com/#/read/pembaruan-fitur-halaman-products
-```
-
-Setelah user melakukan copy:
-
-```text
-Copied!
-```
-
-atau feedback visual lain yang konsisten dengan design system aplikasi harus ditampilkan sementara.
-
-Jangan hanya melakukan:
-
-```javascript
-navigator.clipboard.writeText(...)
-```
-
-tanpa memberikan feedback kepada user.
-
----
-
-# 5. Critical Requirement — URL Must Be Environment-Aware
-
-URL User Reading yang di-copy **tidak boleh di-hardcode**.
-
-Jangan melakukan:
-
-```javascript
-const url = `https://example.com/#/read/${slug}`;
-```
-
-dan jangan mengasumsikan domain tertentu.
-
-URL harus otomatis mengikuti environment tempat aplikasi sedang dijalankan.
-
-Contoh:
-
-### Local Development
-
-Jika aplikasi berjalan:
-
-```text
-http://localhost:5173/
-```
-
-hasil copy:
-
-```text
-http://localhost:5173/#/read/pembaruan-fitur-halaman-products
-```
-
-### Office Server
-
-Jika aplikasi berjalan:
-
-```text
-http://192.168.x.x/documentation/
-```
-
-atau domain internal:
-
-```text
-https://docs.company.local/
-```
-
-maka hasil copy harus menggunakan base URL tersebut.
-
-### GitHub Pages
-
-Jika aplikasi di-deploy pada:
-
-```text
-https://username.github.io/documentation/
-```
-
-maka hasil copy harus menjadi:
-
-```text
-https://username.github.io/documentation/#/read/pembaruan-fitur-halaman-products
-```
-
-### Netlify
-
-Jika aplikasi berada di:
-
-```text
-https://my-documentation.netlify.app/
-```
-
-maka hasil copy:
-
-```text
-https://my-documentation.netlify.app/#/read/pembaruan-fitur-halaman-products
-```
-
-### Custom Domain
-
-Jika nanti menggunakan:
-
-```text
-https://docs.example.com/
-```
-
-maka hasil copy:
-
-```text
-https://docs.example.com/#/read/pembaruan-fitur-halaman-products
-```
-
----
-
-# 6. Recommended URL Construction
-
-Gunakan URL halaman saat ini sebagai dasar untuk menentukan origin/base path.
-
-Perhatikan bahwa aplikasi menggunakan hash routing.
-
-Contoh:
-
-```text
-https://example.com/docs/#/read/my-document
-```
-
-maka base path aplikasi adalah:
-
-```text
-https://example.com/docs/
-```
-
-dan URL User Reading:
-
-```text
-https://example.com/docs/#/read/my-document
-```
-
-Jangan menggunakan:
-
-```text
-window.location.origin
-```
-
-saja jika deployment dapat menggunakan subdirectory seperti GitHub Pages.
-
-Pertimbangkan:
-
-```text
-origin
-+
-pathname/base path
-+
-hash route
-```
-
-dan pastikan hasilnya valid pada:
-
-* localhost
-* root deployment
-* subdirectory deployment
-* GitHub Pages
-* Netlify
-* custom domain
-* existing office server
-
-Gunakan browser API seperti `window.location` atau `URL` secara tepat daripada melakukan string concatenation yang rapuh.
-
----
-
-# 7. Important — GitHub Pages
-
-Berikan perhatian khusus terhadap GitHub Pages karena biasanya aplikasi Vite dapat di-deploy pada subpath:
-
-```text
-https://username.github.io/repository-name/
-```
-
-Bukan:
-
-```text
-https://username.github.io/
-```
-
-Pastikan tombol Copy Reading Link menghasilkan:
-
-```text
-https://username.github.io/repository-name/#/read/<slug>
+#/
 ```
 
 bukan:
 
 ```text
-https://username.github.io/#/read/<slug>
+#
 ```
 
-dan bukan:
+Namun, **jangan langsung memperbaiki dengan sekadar menambahkan `/` pada semua hash link**.
 
-```text
-https://username.github.io/repository-name/read/<slug>
-```
-
-karena aplikasi menggunakan hash routing.
+Pertama inspeksi bagaimana heading anchor saat ini dibuat dan bagaimana Hash Router aplikasi bekerja.
 
 ---
 
-# 8. Do Not Hardcode Base URL
+# 3. Important — Understand the Root Cause
 
-Jangan menggunakan:
+Project menggunakan Hash Router dengan pola:
+
+```text
+/#/route
+```
+
+Contoh:
+
+```text
+/#/pembaruan-fitur-halaman-products
+```
+
+Sedangkan Markdown heading anchor secara default menggunakan:
+
+```text
+#heading-slug
+```
+
+Contoh:
+
+```text
+#panduan-lengkap-amp-penjelasan-codebase-project
+```
+
+Kedua konsep tersebut menggunakan fragment/hash URL sehingga berpotensi konflik.
+
+Identifikasi terlebih dahulu:
+
+* Markdown parser yang digunakan
+* Cara heading ID dibuat
+* Cara link/icon pada heading dibuat
+* Cara router membaca `window.location.hash`
+* Apakah ada utility/helper khusus untuk anchor
+* Apakah ada logic `slugify`
+* Apakah link heading menggunakan `href="#..."`
+
+---
+
+# 4. Desired Behavior
+
+Tujuan utama adalah:
+
+> Klik anchor pada heading harus melakukan navigasi/scroll ke heading tersebut tanpa dianggap sebagai route baru oleh SPA router.
+
+Dengan kata lain, anchor heading harus tetap berada di halaman dokumentasi yang sedang dibaca.
+
+Contoh:
+
+```text
+Current page:
+
+http://localhost:3000/#/pembaruan-fitur-halaman-products
+```
+
+User klik heading:
+
+```text
+Panduan Lengkap & Penjelasan Codebase Project
+```
+
+Maka aplikasi harus tetap berada pada dokumentasi yang sama dan melakukan scroll/focus ke heading tersebut.
+
+---
+
+# 5. Important Architecture Consideration
+
+Jangan menganggap bahwa solusi terbaik adalah:
+
+```html
+href="#/panduan-lengkap..."
+```
+
+karena URL tersebut sebenarnya terlihat seperti route baru bagi Hash Router.
+
+Jika menggunakan:
+
+```text
+/#/panduan-lengkap...
+```
+
+router dapat menganggap:
+
+```text
+panduan-lengkap...
+```
+
+sebagai slug/document route.
+
+Padahal yang diinginkan adalah:
+
+```text
+Current documentation
+        ↓
+Scroll to heading
+```
+
+bukan:
+
+```text
+Current documentation
+        ↓
+Navigate to another route
+```
+
+---
+
+# 6. Recommended Solution
+
+Gunakan mekanisme anchor yang kompatibel dengan Hash Router.
+
+Sebelum implementasi, pilih solusi yang paling sesuai dengan architecture existing.
+
+Salah satu pendekatan yang direkomendasikan adalah menggunakan `id` pada heading dan melakukan scrolling secara programmatic tanpa mengubah `window.location.hash` menjadi route.
+
+Contoh:
+
+```html
+<h1 id="panduan-lengkap-amp-penjelasan-codebase-project">
+    Panduan Lengkap & Penjelasan Codebase Project
+</h1>
+```
+
+Kemudian tombol anchor dapat menggunakan event handler:
 
 ```javascript
-const BASE_URL = 'https://...';
+element.scrollIntoView({
+    behavior: 'smooth'
+});
 ```
 
-Jangan menggunakan:
-
-```javascript
-const BASE_URL = import.meta.env.VITE_BASE_URL;
-```
-
-kecuali memang sudah ada kebutuhan arsitektural dan konfigurasi tersebut sudah digunakan oleh project.
-
-Untuk kebutuhan ini, prioritaskan pendekatan yang otomatis membaca URL aplikasi yang sedang aktif.
+Dengan pendekatan ini, router tidak terganggu.
 
 ---
 
-# 9. UI / UX Design
+# 7. Alternative Solution
 
-Sebelum implementasi, evaluasi terlebih dahulu bagaimana action baru akan ditempatkan.
+Jika existing implementation memang membutuhkan URL fragment agar anchor dapat di-share/bookmark, implementasikan mekanisme hash yang kompatibel dengan router.
 
-Existing card sudah memiliki:
-
-```text
-Baca
-```
-
-Jangan membuat card menjadi terlalu ramai seperti:
+Namun pastikan:
 
 ```text
-[Baca] [User Reading] [Copy Link]
+Router Hash
+    #/route
 ```
 
-jika hal tersebut membuat visual card terlihat penuh.
+tidak tertukar dengan:
 
-Agent diperbolehkan menentukan layout terbaik berdasarkan design system yang sudah ada.
+```text
+Heading Anchor
+    #heading
+```
+
+Jika menggunakan hash untuk heading, router harus dapat membedakan:
+
+```text
+#/document-slug
+```
+
+dari:
+
+```text
+#heading
+```
+
+dan tidak menganggap heading anchor sebagai document route.
+
+Jangan mengubah router secara besar-besaran hanya untuk memperbaiki bug ini jika masalah dapat diselesaikan di MarkdownRenderer/heading-anchor implementation.
 
 ---
 
-# 10. Recommended UI Direction
+# 8. Preserve Heading IDs
 
-Pertimbangkan salah satu pendekatan berikut.
-
-### Option A — Primary + Secondary Actions
-
-```text
-┌──────────────────────────────────────┐
-│ Pembaruan Fitur Products             │
-│                                      │
-│ Deskripsi...                         │
-│                                      │
-│ [ Baca ]       [ User Reading ]      │
-└──────────────────────────────────────┘
-```
-
-Copy link dapat menjadi icon action di dekat User Reading.
+Slug generation heading harus tetap konsisten.
 
 Contoh:
 
-```text
-[ Baca ] [ User Reading ] [ 🔗 ]
+```markdown
+# Panduan Lengkap & Penjelasan Codebase Project
 ```
+
+tetap menghasilkan:
+
+```html
+id="panduan-lengkap-amp-penjelasan-codebase-project"
+```
+
+Jangan mengubah algoritma slugification jika tidak diperlukan.
+
+Existing behavior seperti:
+
+```text
+&
+→ amp
+```
+
+harus tetap dipertahankan jika memang merupakan behavior existing.
 
 ---
 
-### Option B — Primary Action + More Actions
+# 9. Preserve Markdown Rendering
 
-Jika card terlalu penuh, gunakan:
+Jangan mengubah Markdown parser secara keseluruhan.
 
-```text
-[ Baca ]                         [ ⋮ ]
-```
-
-dan menu:
+Fokus perubahan hanya pada:
 
 ```text
-┌─────────────────────┐
-│ User Reading        │
-│ Copy Reading Link   │
-└─────────────────────┘
+Heading
+    ↓
+Heading ID
+    ↓
+Heading Anchor Link
+    ↓
+Navigation / Scroll behavior
 ```
 
-Pendekatan ini dapat membuat card lebih clean.
+Jangan sampai bug fix ini merusak:
+
+* Markdown rendering
+* Code block
+* Syntax highlighting
+* Table of Contents
+* Image rendering
+* Links
+* Lists
+* Blockquotes
+* Sanitization
+* Existing document navigation
 
 ---
 
-### Option C — Reading Link sebagai Secondary Action
+# 10. Table of Contents Compatibility
 
-Jika `Baca` merupakan primary developer action:
+Pastikan bug fix tetap kompatibel dengan Table of Contents.
+
+Jika TOC saat ini menggunakan heading ID seperti:
 
 ```text
-[ Baca ]
-
-User Reading
-🔗 Copy Link
+#section-configuration
 ```
 
-Namun jangan menggunakan layout ini jika membuat hierarchy card menjadi terlalu tinggi.
+maka klik TOC harus tetap:
+
+```text
+scroll ke heading
+```
+
+dan tidak menyebabkan router berpindah ke Home Page.
+
+Periksa apakah TOC menggunakan mekanisme yang sama dengan heading anchor.
+
+Jika iya, sebaiknya gunakan satu mekanisme scrolling yang konsisten.
 
 ---
 
-# 11. Design Priority
+# 11. Browser Back / Forward
 
-Saat menentukan UI, prioritaskan:
+Jangan membuat setiap klik heading anchor menghasilkan perubahan route yang dianggap sebagai navigasi dokumentasi.
 
-1. Existing design consistency
-2. Simplicity
-3. Readability
-4. Responsive behavior
-5. Clear action hierarchy
-6. Minimal visual clutter
+Jika implementasi menggunakan `scrollIntoView()`, browser history tidak perlu berubah.
 
-Jangan menambahkan UI hanya karena requirement menyebutkan dua fitur.
-
-Tujuannya adalah **integrasi fitur yang natural**, bukan menambah sebanyak mungkin button.
+Jika tetap menggunakan fragment URL, pastikan perubahan fragment tidak dianggap sebagai document route oleh application router.
 
 ---
 
-# 12. Icon
+# 12. User Reading Mode
 
-Jika project sudah menggunakan icon library, gunakan icon dari library tersebut.
+Bug fix harus berlaku pada kedua mode:
 
-Contoh:
-
-```text
-User Reading → book / book-open / eye
-Copy Link → link / copy
-```
-
-Jangan menambahkan icon library baru hanya untuk kebutuhan ini jika project sudah memiliki icon system.
-
-Jika project belum menggunakan icon library, gunakan pendekatan yang paling konsisten dengan UI existing.
-
----
-
-# 13. User Reading Button
-
-Ketika user memilih:
+### Developer Mode
 
 ```text
-User Reading
+/#/pembaruan-fitur-halaman-products
 ```
 
-navigasikan ke:
+Heading anchor harus bekerja.
 
-```text
-/#/read/<slug>
-```
-
-Contoh:
+### User Reading Mode
 
 ```text
 /#/read/pembaruan-fitur-halaman-products
 ```
 
-Gunakan mekanisme routing existing.
+Heading anchor juga harus bekerja.
 
-Jangan melakukan full page reload jika existing router mendukung client-side navigation.
+Klik heading anchor dalam User Reading Mode tidak boleh:
+
+* Keluar dari User Reading Mode
+* Pergi ke Home
+* Membuka dokumentasi lain
+* Mengubah mode menjadi Developer Mode
 
 ---
 
-# 14. Copy Link Action
+# 13. Example
 
-Ketika user memilih:
-
-```text
-Copy Reading Link
-```
-
-generate URL berdasarkan:
-
-```text
-Current Application Base URL
-+
-#/read/
-+
-document slug
-```
-
-Contoh:
-
-```text
 Current URL:
 
-https://docs.example.com/#/pembaruan-fitur-halaman-products
+```text
+http://localhost:3000/#/pembaruan-fitur-halaman-products
 ```
 
-hasil:
+Heading:
+
+```markdown
+# Panduan Lengkap & Penjelasan Codebase Project
+```
+
+Expected:
 
 ```text
-https://docs.example.com/#/read/pembaruan-fitur-halaman-products
-```
-
----
-
-# 15. Clipboard
-
-Gunakan Clipboard API jika tersedia:
-
-```javascript
-navigator.clipboard.writeText(url)
-```
-
-Setelah berhasil:
-
-```text
-Copy Reading Link
+Click heading link
         ↓
-Copied!
+Scroll to:
+#panduan-lengkap-amp-penjelasan-codebase-project
+        ↓
+Remain on:
+http://localhost:3000/#/pembaruan-fitur-halaman-products
 ```
 
-Feedback dapat berupa:
+Tidak boleh menjadi:
 
-* perubahan label
-* tooltip
-* toast
-* icon state
+```text
+http://localhost:3000/#panduan-lengkap-amp-penjelasan-codebase-project
+```
 
-Gunakan mekanisme feedback yang paling konsisten dengan existing application.
+dan tidak boleh menjadi:
+
+```text
+http://localhost:3000/#/panduan-lengkap-amp-penjelasan-codebase-project
+```
+
+karena yang kedua dapat dianggap sebagai document route.
 
 ---
 
-# 16. Error Handling
+# 14. Important Clarification
 
-Jika clipboard API gagal:
-
-* Jangan membuat aplikasi crash
-* Berikan feedback bahwa copy gagal
-* Jika project sudah memiliki toast/notification mechanism, gunakan mekanisme tersebut
-
-Contoh:
+Walaupun URL yang diharapkan sebelumnya terlihat seperti:
 
 ```text
-Unable to copy link
+http://localhost:3000/#/panduan-lengkap-amp-penjelasan-codebase-project
 ```
 
-Jangan menampilkan raw browser error kepada user.
+**jangan menerapkan format tersebut secara membabi buta.**
+
+URL tersebut memang memiliki `#/`, tetapi pada architecture Hash Router saat ini:
+
+```text
+#/panduan-lengkap-amp-penjelasan-codebase-project
+```
+
+kemungkinan besar tetap dianggap sebagai route/document.
+
+Yang sebenarnya dibutuhkan adalah:
+
+> Heading anchor harus melakukan in-page navigation/scroll tanpa dianggap sebagai route oleh Hash Router.
+
+Oleh karena itu, prioritaskan **correct behavior** daripada sekadar memperbaiki URL dengan menambahkan `/`.
 
 ---
 
-# 17. Accessibility
+# 15. Acceptance Criteria
 
-Pastikan action baru tetap accessible.
+## Heading Anchor
 
-Untuk icon-only button:
+* [ ] Klik anchor pada heading tidak mengarah ke Home Page.
+* [ ] Klik anchor tetap berada pada dokumentasi yang sedang dibaca.
+* [ ] Heading menjadi target scroll yang benar.
+* [ ] Smooth scrolling tetap berfungsi jika sebelumnya tersedia.
+* [ ] Heading ID tetap konsisten.
 
-```html
-aria-label="Copy user reading link"
-```
+## Hash Router
 
-atau label yang sesuai.
+* [ ] Hash Router tetap bekerja.
+* [ ] `/` tetap bekerja.
+* [ ] `/#/<document-slug>` tetap bekerja.
+* [ ] `/#/read/<document-slug>` tetap bekerja.
+* [ ] Heading anchor tidak dianggap sebagai document route.
+* [ ] Tidak ada perubahan routing yang tidak diperlukan.
 
-Pastikan:
+## Table of Contents
 
-* Keyboard accessible
-* Focus state terlihat
-* Tooltip tidak menjadi satu-satunya cara memahami action
-* Button memiliki semantic HTML yang benar
+* [ ] TOC tetap dapat melakukan scroll ke heading.
+* [ ] TOC tidak menyebabkan navigasi ke Home.
+* [ ] TOC tetap bekerja pada Developer Mode.
+* [ ] TOC tetap bekerja pada User Reading Mode.
 
----
+## User Reading Mode
 
-# 18. Responsive Design
+* [ ] Heading anchor tetap bekerja.
+* [ ] Tidak keluar dari User Reading Mode.
+* [ ] Tidak membuka dokumentasi lain.
+* [ ] Tidak mengubah route document secara tidak sengaja.
 
-Pastikan card tetap nyaman digunakan pada:
+## Regression
 
-### Desktop
-
-```text
-[Baca] [User Reading] [Copy]
-```
-
-atau layout yang dipilih.
-
-### Mobile
-
-Jangan memaksakan semua action dalam satu baris jika menyebabkan overflow.
-
-Action dapat:
-
-```text
-[Baca]
-[User Reading]
-[Copy Link]
-```
-
-atau menggunakan menu/alternative layout.
-
-Prioritaskan usability dibanding mempertahankan satu baris.
+* [ ] Markdown rendering tetap normal.
+* [ ] Code block tetap normal.
+* [ ] Syntax highlighting tetap normal.
+* [ ] Links tetap normal.
+* [ ] Images tetap normal.
+* [ ] Dark mode tetap normal.
+* [ ] Light mode tetap normal.
+* [ ] Production build berhasil.
+* [ ] Tidak ada console error.
 
 ---
 
-# 19. Component Architecture
-
-Jangan membuat logic URL berada langsung di JSX card jika dapat dipisahkan dengan baik.
-
-Pertimbangkan helper seperti:
-
-```text
-buildReadingUrl(slug)
-```
-
-atau utility yang sesuai dengan arsitektur existing project.
-
-Contoh:
-
-```javascript
-const readingUrl = buildReadingUrl(document.slug);
-```
-
-Kemudian:
-
-```javascript
-await copyToClipboard(readingUrl);
-```
-
-Tujuannya agar:
-
-* URL construction mudah dites
-* Card component tetap bersih
-* Logic dapat digunakan kembali
-
-Namun jangan membuat abstraction berlebihan untuk fungsi yang sangat sederhana.
-
----
-
-# 20. Do Not Duplicate Routing Logic
-
-User Reading URL harus menggunakan definisi route yang sama dengan router existing.
-
-Jangan membuat:
-
-```text
-Card URL Logic
-      +
-Router URL Logic
-```
-
-yang memiliki format berbeda.
-
-Idealnya ada satu source of truth untuk struktur route.
-
-Contoh:
-
-```javascript
-buildDocumentationRoute(slug)
-buildReadingRoute(slug)
-```
-
-atau pendekatan setara sesuai arsitektur project.
-
----
-
-# 21. Acceptance Criteria
-
-## Documentation Card
-
-* [ ] Existing card tetap terlihat rapi.
-* [ ] Existing `Baca` button tetap berfungsi.
-* [ ] User Reading action tersedia.
-* [ ] Copy Reading Link action tersedia.
-* [ ] Layout tidak terlihat overcrowded.
-* [ ] Responsive pada desktop dan mobile.
-* [ ] Dark mode tetap baik.
-* [ ] Light mode tetap baik.
-
-## User Reading
-
-* [ ] User Reading membuka `/#/read/:slug`.
-* [ ] Menggunakan router existing.
-* [ ] Tidak membuat Markdown/document baru.
-* [ ] Tidak melakukan full page reload jika tidak diperlukan.
-
-## Copy Link
-
-* [ ] Copy menghasilkan URL User Reading Mode.
-* [ ] Tidak ada hardcoded domain.
-* [ ] Localhost menghasilkan URL yang benar.
-* [ ] Office server menghasilkan URL yang benar.
-* [ ] Netlify menghasilkan URL yang benar.
-* [ ] GitHub Pages root deployment menghasilkan URL yang benar.
-* [ ] GitHub Pages subdirectory deployment menghasilkan URL yang benar.
-* [ ] Custom domain menghasilkan URL yang benar.
-* [ ] Existing base path tidak hilang.
-* [ ] Hash routing tetap digunakan.
-* [ ] Clipboard berhasil digunakan.
-* [ ] User mendapat feedback setelah copy.
-* [ ] Copy failure ditangani dengan baik.
-
-## Architecture
-
-* [ ] Tidak ada duplicate router logic.
-* [ ] Tidak ada hardcoded base URL.
-* [ ] URL builder dapat digunakan kembali.
-* [ ] Tidak ada dependency baru yang tidak diperlukan.
-* [ ] Existing functionality tidak rusak.
-
----
-
-# 22. Verification Examples
-
-Setelah implementasi, lakukan pengujian dengan contoh slug:
-
-```text
-pembaruan-fitur-halaman-products
-```
-
-### Local
-
-Current:
-
-```text
-http://localhost:5173/
-```
-
-Expected:
-
-```text
-http://localhost:5173/#/read/pembaruan-fitur-halaman-products
-```
-
-### Subdirectory
-
-Current:
-
-```text
-http://localhost:5173/documentation/
-```
-
-Expected:
-
-```text
-http://localhost:5173/documentation/#/read/pembaruan-fitur-halaman-products
-```
-
-### GitHub Pages
-
-Current:
-
-```text
-https://username.github.io/my-documentation/
-```
-
-Expected:
-
-```text
-https://username.github.io/my-documentation/#/read/pembaruan-fitur-halaman-products
-```
-
-### Netlify
-
-Current:
-
-```text
-https://my-documentation.netlify.app/
-```
-
-Expected:
-
-```text
-https://my-documentation.netlify.app/#/read/pembaruan-fitur-halaman-products
-```
-
-### Custom Domain
-
-Current:
-
-```text
-https://docs.company.com/
-```
-
-Expected:
-
-```text
-https://docs.company.com/#/read/pembaruan-fitur-halaman-products
-```
-
----
-
-# 23. Final Requirement
-
-Implement this improvement while preserving the existing Home Page design and architecture.
-
-Before coding:
-
-1. Inspect the existing documentation card.
-2. Inspect the existing routing implementation.
-3. Inspect the existing User Reading Mode implementation.
-4. Inspect the existing icon/button system.
-5. Determine the cleanest UI layout for the new actions.
-6. Only then implement the feature.
-
-The final result should make it very easy for the developer to perform:
-
-```text
-Documentation Card
-        │
-        ├── Baca
-        │      ↓
-        │   Developer Mode
-        │
-        ├── User Reading
-        │      ↓
-        │   User Reading Mode
-        │
-        └── Copy Reading Link
-               ↓
-        Copy shareable User Reading URL
-```
-
-The most important requirement is:
-
-> **The copied User Reading URL must automatically use the application's actual deployed base URL/path and must work correctly across localhost, office server, GitHub Pages, Netlify, and custom domains without hardcoded domains.**
+# 16. Final Instruction
+
+Sebelum melakukan perubahan:
+
+1. Inspect `MarkdownRenderer` dan component terkait heading.
+2. Inspect bagaimana heading ID/slug dibuat.
+3. Inspect bagaimana heading link/icon saat ini dibuat.
+4. Inspect router Hash Router.
+5. Inspect Table of Contents implementation.
+6. Tentukan titik perbaikan paling kecil.
+7. Implementasikan fix tanpa mengubah architecture router secara besar-besaran.
+8. Test Developer Mode dan User Reading Mode.
+9. Test TOC dan heading anchor.
+10. Jalankan production build untuk memastikan tidak ada regression.
+
+Prioritaskan solusi yang paling sederhana dan maintainable.
+
+**Jangan hanya menambahkan `/` ke href tanpa memahami konflik antara Markdown fragment dan Hash Router.**

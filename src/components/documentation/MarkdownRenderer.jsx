@@ -4,6 +4,23 @@ export function MarkdownRenderer({ html }) {
   const containerRef = useRef(null);
 
   const handleClick = async (e) => {
+    // 1. Intercept heading anchor link and in-page hash links (e.g. #heading-id)
+    const anchorLink = e.target.closest('.heading-anchor-link, a[href^="#"]');
+    if (anchorLink) {
+      const href = anchorLink.getAttribute('href');
+      // If it is an in-page fragment (starts with # but not #/ which is an SPA route)
+      if (href && href.startsWith('#') && !href.startsWith('#/')) {
+        e.preventDefault();
+        const targetId = href.substring(1);
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth' });
+        }
+        return;
+      }
+    }
+
+    // 2. Handle Copy Code button
     const copyBtn = e.target.closest('.copy-code-btn');
     if (!copyBtn) return;
 

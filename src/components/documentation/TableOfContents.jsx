@@ -35,7 +35,6 @@ export function TableOfContents({ headings = [], onItemClick, isMobile = false }
     const targetElement = document.getElementById(id);
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: 'smooth' });
-      window.history.pushState(null, '', `#${id}`);
       setActiveId(id);
     }
     if (onItemClick) onItemClick();
