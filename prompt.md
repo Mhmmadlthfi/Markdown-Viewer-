@@ -1,1 +1,0 @@
-implementasikan fitur baru yang bisa anda baca pada file improvement.md. setelah itu update dokumentasi `public\docs\panduan-lengkap-project.md` dengan menambahkan penjelasan tentang fitur baru tersebut, dokumentasikan.

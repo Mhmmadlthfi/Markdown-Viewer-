@@ -39,3 +39,10 @@ Thumbs.db
 # AI & Graphify outputs
 .gemini/
 graphify-out/
+
+# Development Task & Context Markdown Files
+conversation.md
+PRD.md
+feedback.md
+improvement.md
+prompt.md
