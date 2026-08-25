@@ -1,0 +1,1 @@
+sebelumnya saya sudah menjalankan perintah `git init` di terminal untuk setup git di project ini secara git lokal saja, silahkan dilanjutkan setup nya seperti pembuatan gitignore dan sebagainya.

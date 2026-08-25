@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode in Tailwind CSS v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-primary: 'General Sans', 'General', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  }
+
+  html {
+    font-family: var(--font-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-zinc-50 text-zinc-800 antialiased dark:bg-[#0f1117] dark:text-zinc-200 transition-colors duration-150;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-zinc-300 dark:bg-zinc-700/80 rounded-full hover:bg-zinc-400 dark:hover:bg-zinc-600;
+}
+
+/* ==========================================================================
+   PROSE & MARKDOWN STYLING
+   ========================================================================== */
+
+.markdown-content {
+  line-height: 1.75;
+  color: inherit;
+}
+
+/* Headings */
+.markdown-content h1 {
+  @apply text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-white tracking-tight mt-10 mb-6 pb-3 border-b border-zinc-200 dark:border-zinc-800 first:mt-0;
+}
+
+.markdown-content h2 {
+  @apply text-2xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight mt-12 mb-4 pb-2 border-b border-zinc-200/80 dark:border-zinc-800/80;
+}
+
+.markdown-content h3 {
+  @apply text-xl font-semibold text-zinc-900 dark:text-zinc-200 mt-8 mb-3;
+}
+
+.markdown-content h4 {
+  @apply text-lg font-semibold text-zinc-800 dark:text-zinc-300 mt-6 mb-2;
+}
+
+/* Paragraphs */
+.markdown-content p {
+  @apply my-4 text-[15.5px] leading-relaxed text-zinc-700 dark:text-zinc-300;
+}
+
+/* Inline Code - Custom Soft Pink/Purple Style */
+.markdown-content code:not(pre code) {
+  font-family: var(--font-mono);
+  @apply px-1.5 py-0.5 mx-0.5 text-[0.88em] font-medium rounded-md bg-pink-50 text-pink-600 border border-pink-200/80 dark:bg-pink-950/30 dark:text-pink-300 dark:border-pink-900/50 select-all;
+}
+
+/* Lists */
+.markdown-content ul {
+  @apply my-4 ml-6 list-disc space-y-2 text-[15.5px] text-zinc-700 dark:text-zinc-300;
+}
+
+.markdown-content ol {
+  @apply my-4 ml-6 list-decimal space-y-2 text-[15.5px] text-zinc-700 dark:text-zinc-300;
+}
+
+.markdown-content li > ul,
+.markdown-content li > ol {
+  @apply my-1 ml-5 space-y-1;
+}
+
+/* Task lists */
+.markdown-content li input[type="checkbox"] {
+  @apply align-middle mr-2 w-4 h-4 rounded text-indigo-600 focus:ring-0 border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800;
+}
+
+.markdown-content li:has(input[type="checkbox"]) {
+  list-style: none;
+  @apply -ml-5 flex items-center;
+}
+
+/* Tables */
+.markdown-content .table-container {
+  @apply my-6 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xs bg-white dark:bg-zinc-900/40;
+}
+
+.markdown-content table {
+  @apply w-full text-left border-collapse;
+}
+
+.markdown-content th {
+  @apply px-4 py-3 text-xs font-semibold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 bg-zinc-100/90 dark:bg-zinc-800/90;
+}
+
+.markdown-content td {
+  @apply px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300 border-t border-zinc-200 dark:border-zinc-800;
+}
+
+.markdown-content tbody tr:nth-child(even) {
+  @apply bg-zinc-50/60 dark:bg-zinc-900/30;
+}
+
+.markdown-content tbody tr:hover {
+  @apply bg-zinc-100/60 dark:bg-zinc-800/40 transition-colors;
+}
+
+/* Horizontal Rule */
+.markdown-content hr {
+  @apply my-10 border-0 h-px bg-gradient-to-r from-transparent via-zinc-300 dark:via-zinc-700 to-transparent;
+}
+
+/* Strong & Emphasis */
+.markdown-content strong {
+  @apply font-bold text-zinc-900 dark:text-white;
+}
+
+.markdown-content em {
+  @apply italic text-zinc-800 dark:text-zinc-200;
+}
+
+/* ==========================================================================
+   HIGHLIGHT.JS SYNTAX THEME OVERRIDES
+   ========================================================================== */
+
+.hljs {
+  background: transparent !important;
+  color: #e2e8f0;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-name,
+.hljs-tag {
+  color: #c084fc; /* purple-400 */
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-section,
+.hljs-attribute,
+.hljs-literal,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-addition {
+  color: #86efac; /* emerald-300 */
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-deletion,
+.hljs-meta {
+  color: #64748b; /* slate-500 */
+  font-style: italic;
+}
+
+.hljs-number,
+.hljs-regexp,
+.hljs-link {
+  color: #fca5a5; /* red-300 */
+}
+
+.hljs-variable,
+.hljs-params {
+  color: #93c5fd; /* blue-300 */
+}
+
+.hljs-function {
+  color: #38bdf8; /* sky-400 */
+}
+
+.hljs-attr {
+  color: #fdba74; /* orange-300 */
+}
+
+/* ==========================================================================
+   PRINT STYLESHEET
+   ========================================================================== */
+
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  nav,
+  aside,
+  #reading-progress-container,
+  #back-to-top,
+  .copy-code-btn,
+  .heading-anchor-link,
+  #mobile-toc-toggle-wrapper,
+  #mobile-toc-drawer {
+    display: none !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .markdown-content {
+    color: black !important;
+  }
+
+  .code-block-container {
+    border: 1px solid #ccc !important;
+    background: #f8f9fa !important;
+    page-break-inside: avoid;
+  }
+
+  .code-header {
+    background: #eaeaea !important;
+    color: #333 !important;
+  }
+
+  .callout-box {
+    border-left-width: 4px !important;
+    page-break-inside: avoid;
+  }
+}
