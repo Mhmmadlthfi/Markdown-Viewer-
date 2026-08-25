@@ -4,7 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { localDocsPlugin } from './vite-plugin-local-docs.js';
 
 export default defineConfig({
-  base: './',
+  // base: './',
+  base: '/mockup/docs-md/',
   plugins: [
     react(),
     tailwindcss(),
