@@ -1,492 +1,517 @@
-# Bug Fix — Markdown Heading Anchor Conflicts with Hash Router
+# Improvement — Code Block Font Customization
 
-## 1. Problem
+## 1. Overview
 
-Terdapat bug pada `DocumentationPage` pada saat user mengklik tombol/link anchor yang berada pada setiap heading Markdown.
+Lakukan improvement pada typography **code block** pada Markdown Documentation Renderer.
 
-Contoh Markdown:
+Saat ini code block masih menggunakan font code/default monospace yang digunakan oleh aplikasi.
 
-```markdown
-# Panduan Lengkap & Penjelasan Codebase Project
-```
-
-Heading tersebut memiliki tombol/link yang ketika diklik menghasilkan URL:
+Saya ingin mengubah font khusus untuk **code block** menjadi:
 
 ```text
-http://localhost:3000/#panduan-lengkap-amp-penjelasan-codebase-project
+Source Code Pro
 ```
 
-URL tersebut salah untuk aplikasi ini karena project menggunakan **Hash-based SPA Router**.
-
-Akibatnya browser/router menganggap URL tersebut sebagai route:
-
-```text
-/#panduan-lengkap-amp-penjelasan-codebase-project
-```
-
-dan akhirnya aplikasi dapat mengarah ke Home Page atau route yang tidak sesuai.
+Tujuannya agar tampilan source code lebih nyaman dibaca dan lebih sesuai dengan preferensi visual yang diinginkan.
 
 ---
 
-# 2. Expected Behavior
+# 2. Important Scope
 
-Ketika user mengklik link pada heading Markdown:
+Perubahan ini **hanya berlaku untuk Code Block**, bukan seluruh elemen code.
 
-```text
-Panduan Lengkap & Penjelasan Codebase Project
-```
-
-URL yang dihasilkan harus mempertahankan struktur Hash Router aplikasi.
-
-Expected:
-
-```text
-http://localhost:3000/#/panduan-lengkap-amp-penjelasan-codebase-project
-```
-
-Perhatikan terdapat:
-
-```text
-#/
-```
-
-bukan:
-
-```text
-#
-```
-
-Namun, **jangan langsung memperbaiki dengan sekadar menambahkan `/` pada semua hash link**.
-
-Pertama inspeksi bagaimana heading anchor saat ini dibuat dan bagaimana Hash Router aplikasi bekerja.
-
----
-
-# 3. Important — Understand the Root Cause
-
-Project menggunakan Hash Router dengan pola:
-
-```text
-/#/route
-```
-
-Contoh:
-
-```text
-/#/pembaruan-fitur-halaman-products
-```
-
-Sedangkan Markdown heading anchor secara default menggunakan:
-
-```text
-#heading-slug
-```
-
-Contoh:
-
-```text
-#panduan-lengkap-amp-penjelasan-codebase-project
-```
-
-Kedua konsep tersebut menggunakan fragment/hash URL sehingga berpotensi konflik.
-
-Identifikasi terlebih dahulu:
-
-* Markdown parser yang digunakan
-* Cara heading ID dibuat
-* Cara link/icon pada heading dibuat
-* Cara router membaca `window.location.hash`
-* Apakah ada utility/helper khusus untuk anchor
-* Apakah ada logic `slugify`
-* Apakah link heading menggunakan `href="#..."`
-
----
-
-# 4. Desired Behavior
-
-Tujuan utama adalah:
-
-> Klik anchor pada heading harus melakukan navigasi/scroll ke heading tersebut tanpa dianggap sebagai route baru oleh SPA router.
-
-Dengan kata lain, anchor heading harus tetap berada di halaman dokumentasi yang sedang dibaca.
-
-Contoh:
-
-```text
-Current page:
-
-http://localhost:3000/#/pembaruan-fitur-halaman-products
-```
-
-User klik heading:
-
-```text
-Panduan Lengkap & Penjelasan Codebase Project
-```
-
-Maka aplikasi harus tetap berada pada dokumentasi yang sama dan melakukan scroll/focus ke heading tersebut.
-
----
-
-# 5. Important Architecture Consideration
-
-Jangan menganggap bahwa solusi terbaik adalah:
-
-```html
-href="#/panduan-lengkap..."
-```
-
-karena URL tersebut sebenarnya terlihat seperti route baru bagi Hash Router.
-
-Jika menggunakan:
-
-```text
-/#/panduan-lengkap...
-```
-
-router dapat menganggap:
-
-```text
-panduan-lengkap...
-```
-
-sebagai slug/document route.
-
-Padahal yang diinginkan adalah:
-
-```text
-Current documentation
-        ↓
-Scroll to heading
-```
-
-bukan:
-
-```text
-Current documentation
-        ↓
-Navigate to another route
-```
-
----
-
-# 6. Recommended Solution
-
-Gunakan mekanisme anchor yang kompatibel dengan Hash Router.
-
-Sebelum implementasi, pilih solusi yang paling sesuai dengan architecture existing.
-
-Salah satu pendekatan yang direkomendasikan adalah menggunakan `id` pada heading dan melakukan scrolling secara programmatic tanpa mengubah `window.location.hash` menjadi route.
-
-Contoh:
-
-```html
-<h1 id="panduan-lengkap-amp-penjelasan-codebase-project">
-    Panduan Lengkap & Penjelasan Codebase Project
-</h1>
-```
-
-Kemudian tombol anchor dapat menggunakan event handler:
+Yang dimaksud Code Block adalah fenced Markdown code seperti:
 
 ```javascript
-element.scrollIntoView({
-    behavior: 'smooth'
-});
+const user = await getUser();
+
+console.log(user);
+```
+atau:
+
+```php
+$user = User::find($id);
 ```
 
-Dengan pendekatan ini, router tidak terganggu.
+Sedangkan **inline code** seperti:
+
+```markdown
+Gunakan method `find()` untuk mengambil data.
+```
+
+TIDAK perlu diubah font-nya.
 
 ---
 
-# 7. Alternative Solution
+# 3. Expected Result
 
-Jika existing implementation memang membutuhkan URL fragment agar anchor dapat di-share/bookmark, implementasikan mekanisme hash yang kompatibel dengan router.
+### Code Block
 
-Namun pastikan:
-
-```text
-Router Hash
-    #/route
-```
-
-tidak tertukar dengan:
+Gunakan:
 
 ```text
-Heading Anchor
-    #heading
+Source Code Pro
 ```
 
-Jika menggunakan hash untuk heading, router harus dapat membedakan:
+Contoh:
 
 ```text
-#/document-slug
+┌──────────────────────────────────────────┐
+│ const user = await User.find(id);        │
+│                                          │
+│ console.log(user);                       │
+└──────────────────────────────────────────┘
 ```
 
-dari:
+Typography code di dalam block harus menggunakan:
 
-```text
-#heading
+```css
+font-family: 'Source Code Pro', monospace;
 ```
 
-dan tidak menganggap heading anchor sebagai document route.
-
-Jangan mengubah router secara besar-besaran hanya untuk memperbaiki bug ini jika masalah dapat diselesaikan di MarkdownRenderer/heading-anchor implementation.
+atau pendekatan Tailwind/theme yang setara.
 
 ---
 
-# 8. Preserve Heading IDs
+# 4. Inline Code
 
-Slug generation heading harus tetap konsisten.
+Jangan mengubah typography inline code.
 
 Contoh:
 
 ```markdown
-# Panduan Lengkap & Penjelasan Codebase Project
+Gunakan `User::find()` untuk mengambil data.
 ```
 
-tetap menghasilkan:
+Inline code harus tetap menggunakan styling existing.
+
+Jangan menerapkan:
+
+```text
+Source Code Pro
+```
+
+ke seluruh elemen:
+
+```css
+code
+```
+
+jika selector tersebut juga memengaruhi inline code.
+
+Prioritaskan selector/class khusus untuk code block.
+
+---
+
+# 5. Font Loading
+
+Periksa terlebih dahulu bagaimana project saat ini mengelola font.
+
+Jika project menggunakan CDN untuk font, gunakan CDN yang sesuai untuk:
+
+```text
+Source Code Pro
+```
+
+Jika project sudah memiliki mekanisme font loading yang dapat digunakan kembali, prioritaskan mekanisme tersebut.
+
+Jangan menambahkan dependency JavaScript baru hanya untuk font.
+
+Font hanya membutuhkan CSS/font loading.
+
+---
+
+# 6. Recommended Font
+
+Gunakan:
+
+```text
+Source Code Pro
+```
+
+Prioritaskan weight yang sesuai untuk code readability.
+
+Default recommendation:
+
+```text
+400
+```
+
+Untuk syntax highlighting atau emphasis, weight lain boleh digunakan jika memang sudah didukung oleh syntax highlighting/theme yang digunakan.
+
+Jangan membuat seluruh code block menjadi bold.
+
+---
+
+# 7. Tailwind Compatibility
+
+Project menggunakan Tailwind CSS.
+
+Gunakan pendekatan yang paling konsisten dengan konfigurasi Tailwind yang sudah ada.
+
+Jika memungkinkan, definisikan font melalui theme/configuration sehingga dapat digunakan sebagai utility.
+
+Contoh konsep:
+
+```text
+font-code
+```
+
+yang menghasilkan:
+
+```css
+font-family: 'Source Code Pro', monospace;
+```
+
+Namun jangan memaksakan perubahan Tailwind configuration jika custom CSS yang sederhana sudah lebih sesuai dengan architecture existing.
+
+---
+
+# 8. Code Block Selector
+
+Sebelum implementasi, inspect terlebih dahulu hasil HTML dari Markdown renderer.
+
+Cari struktur actual code block.
+
+Contoh kemungkinan:
 
 ```html
-id="panduan-lengkap-amp-penjelasan-codebase-project"
+<pre>
+    <code class="language-javascript">
+        ...
+    </code>
+</pre>
 ```
 
-Jangan mengubah algoritma slugification jika tidak diperlukan.
+Jika struktur tersebut digunakan, styling sebaiknya diarahkan secara spesifik pada code block:
 
-Existing behavior seperti:
-
-```text
-&
-→ amp
+```css
+pre code {
+    font-family: 'Source Code Pro', monospace;
+}
 ```
 
-harus tetap dipertahankan jika memang merupakan behavior existing.
+Namun sesuaikan dengan struktur actual project.
+
+Jangan mengubah selector secara global jika selector tersebut juga digunakan oleh inline code.
 
 ---
 
-# 9. Preserve Markdown Rendering
+# 9. Preserve Syntax Highlighting
 
-Jangan mengubah Markdown parser secara keseluruhan.
+Perubahan font tidak boleh merusak syntax highlighting.
 
-Fokus perubahan hanya pada:
+Existing syntax highlighting harus tetap berfungsi:
 
-```text
-Heading
-    ↓
-Heading ID
-    ↓
-Heading Anchor Link
-    ↓
-Navigation / Scroll behavior
+* JavaScript
+* TypeScript
+* PHP
+* HTML
+* CSS
+* JSON
+* Bash
+* SQL
+* dan language lain yang sudah didukung
+
+Contoh:
+
+```javascript
+const user = await User.find(id);
+console.log(user);
 ```
 
-Jangan sampai bug fix ini merusak:
+Syntax highlighting:
 
-* Markdown rendering
-* Code block
-* Syntax highlighting
-* Table of Contents
-* Image rendering
-* Links
-* Lists
-* Blockquotes
-* Sanitization
-* Existing document navigation
+```text
+tetap sama
+```
+
+Yang berubah hanya:
+
+```text
+font family
+```
 
 ---
 
-# 10. Table of Contents Compatibility
+# 10. Preserve Existing Code Block Styling
 
-Pastikan bug fix tetap kompatibel dengan Table of Contents.
+Jangan melakukan redesign code block.
 
-Jika TOC saat ini menggunakan heading ID seperti:
+Pertahankan seluruh styling existing seperti:
 
-```text
-#section-configuration
-```
+* Background
+* Border
+* Border radius
+* Padding
+* Syntax highlighting colors
+* Language label
+* Copy button
+* Line numbers jika ada
+* Horizontal scrolling
+* Vertical scrolling jika ada
+* Hover state
+* Dark mode
+* Light mode
 
-maka klik TOC harus tetap:
-
-```text
-scroll ke heading
-```
-
-dan tidak menyebabkan router berpindah ke Home Page.
-
-Periksa apakah TOC menggunakan mekanisme yang sama dengan heading anchor.
-
-Jika iya, sebaiknya gunakan satu mekanisme scrolling yang konsisten.
-
----
-
-# 11. Browser Back / Forward
-
-Jangan membuat setiap klik heading anchor menghasilkan perubahan route yang dianggap sebagai navigasi dokumentasi.
-
-Jika implementasi menggunakan `scrollIntoView()`, browser history tidak perlu berubah.
-
-Jika tetap menggunakan fragment URL, pastikan perubahan fragment tidak dianggap sebagai document route oleh application router.
+Improvement ini hanya mengubah typography/font.
 
 ---
 
-# 12. User Reading Mode
+# 11. Dark Mode
 
-Bug fix harus berlaku pada kedua mode:
-
-### Developer Mode
+Pastikan `Source Code Pro` bekerja dengan baik pada:
 
 ```text
-/#/pembaruan-fitur-halaman-products
+Light Mode
+Dark Mode
 ```
 
-Heading anchor harus bekerja.
+Tidak perlu membuat font berbeda untuk masing-masing theme.
 
-### User Reading Mode
+Yang boleh berbeda tetap:
 
 ```text
-/#/read/pembaruan-fitur-halaman-products
+color
+background
+syntax highlighting
 ```
 
-Heading anchor juga harus bekerja.
+sesuai existing theme.
 
-Klik heading anchor dalam User Reading Mode tidak boleh:
+Font tetap:
 
-* Keluar dari User Reading Mode
-* Pergi ke Home
-* Membuka dokumentasi lain
-* Mengubah mode menjadi Developer Mode
+```text
+Source Code Pro
+```
 
 ---
 
-# 13. Example
+# 12. Font Rendering
 
-Current URL:
+Perhatikan readability.
+
+Source code biasanya memiliki karakter seperti:
 
 ```text
-http://localhost:3000/#/pembaruan-fitur-halaman-products
+0 O
+1 l I
+{ }
+[ ]
+( )
+=> 
+::
 ```
 
-Heading:
+Pastikan font rendering tetap nyaman dan tidak terlalu kecil.
 
-```markdown
-# Panduan Lengkap & Penjelasan Codebase Project
+Jangan mengubah:
+
+```text
+font-size
+line-height
+letter-spacing
 ```
+
+kecuali memang diperlukan untuk membuat Source Code Pro terlihat proporsional dengan styling existing.
+
+Jika existing typography sudah terlihat baik setelah font diganti, jangan melakukan perubahan tambahan.
+
+---
+
+# 13. Responsive Behavior
+
+Pastikan perubahan font tidak merusak responsive behavior.
+
+Code block harus tetap dapat:
+
+* Horizontal scroll
+* Dibaca pada layar kecil
+* Tidak menyebabkan page overflow
+
+Contoh pada mobile:
+
+```text
+┌──────────────────────────┐
+│ const user = await ... → │
+│                          │
+└──────────────────────────┘
+```
+
+Gunakan behavior scrolling existing.
+
+Jangan mengubah overflow behavior hanya karena perubahan font.
+
+---
+
+# 14. Font Loading Performance
+
+Karena aplikasi merupakan static documentation renderer, hindari loading font yang tidak diperlukan.
+
+Jika menggunakan Google Fonts atau CDN, hanya load weight/style yang benar-benar digunakan.
+
+Prioritaskan:
+
+```text
+Source Code Pro Regular 400
+```
+
+Jika syntax highlighting membutuhkan weight lain, tambahkan hanya jika diperlukan.
+
+Jangan load seluruh variant Source Code Pro.
+
+---
+
+# 15. Fallback
+
+Tetap gunakan fallback monospace.
+
+Contoh:
+
+```css
+font-family: 'Source Code Pro', monospace;
+```
+
+Jika Source Code Pro gagal dimuat, browser tetap harus menggunakan:
+
+```text
+monospace
+```
+
+sehingga code block tidak kehilangan typography yang sesuai.
+
+---
+
+# 16. Avoid Global Code Styling
+
+Jangan melakukan perubahan seperti:
+
+```css
+* {
+    font-family: 'Source Code Pro';
+}
+```
+
+atau:
+
+```css
+code {
+    font-family: 'Source Code Pro';
+}
+```
+
+jika selector tersebut menyebabkan inline code ikut berubah.
+
+Target hanya:
+
+```text
+Markdown Code Block
+```
+
+---
+
+# 17. Example
+
+Input Markdown:
+
+````markdown
+# Example
+
+Gunakan method `User::find()` untuk mengambil user.
+
+```php
+$user = User::find($id);
+
+if ($user) {
+    return $user;
+}
+```
+````
 
 Expected:
 
 ```text
-Click heading link
-        ↓
-Scroll to:
-#panduan-lengkap-amp-penjelasan-codebase-project
-        ↓
-Remain on:
-http://localhost:3000/#/pembaruan-fitur-halaman-products
+Inline code
+User::find()
+    ↓
+Existing inline-code font/style
 ```
 
-Tidak boleh menjadi:
+Sedangkan:
 
 ```text
-http://localhost:3000/#panduan-lengkap-amp-penjelasan-codebase-project
+Code Block
+$user = User::find($id);
+
+if ($user) {
+    return $user;
+}
+    ↓
+Source Code Pro
 ```
-
-dan tidak boleh menjadi:
-
-```text
-http://localhost:3000/#/panduan-lengkap-amp-penjelasan-codebase-project
-```
-
-karena yang kedua dapat dianggap sebagai document route.
 
 ---
 
-# 14. Important Clarification
+# 18. Architecture
 
-Walaupun URL yang diharapkan sebelumnya terlihat seperti:
+Sebelum melakukan perubahan:
 
-```text
-http://localhost:3000/#/panduan-lengkap-amp-penjelasan-codebase-project
-```
+1. Inspect Markdown renderer.
+2. Identifikasi component yang melakukan rendering `<pre>` / `<code>`.
+3. Identifikasi apakah syntax highlighting menggunakan library tertentu.
+4. Identifikasi stylesheet yang mengatur code block.
+5. Identifikasi bagaimana font existing di-load.
+6. Implementasikan perubahan pada layer typography yang paling tepat.
 
-**jangan menerapkan format tersebut secara membabi buta.**
+Jangan membuat component baru jika tidak diperlukan.
 
-URL tersebut memang memiliki `#/`, tetapi pada architecture Hash Router saat ini:
+Jangan mengubah Markdown parsing logic.
 
-```text
-#/panduan-lengkap-amp-penjelasan-codebase-project
-```
-
-kemungkinan besar tetap dianggap sebagai route/document.
-
-Yang sebenarnya dibutuhkan adalah:
-
-> Heading anchor harus melakukan in-page navigation/scroll tanpa dianggap sebagai route oleh Hash Router.
-
-Oleh karena itu, prioritaskan **correct behavior** daripada sekadar memperbaiki URL dengan menambahkan `/`.
+Jangan mengubah syntax highlighting logic.
 
 ---
 
-# 15. Acceptance Criteria
+# 19. Acceptance Criteria
 
-## Heading Anchor
-
-* [ ] Klik anchor pada heading tidak mengarah ke Home Page.
-* [ ] Klik anchor tetap berada pada dokumentasi yang sedang dibaca.
-* [ ] Heading menjadi target scroll yang benar.
-* [ ] Smooth scrolling tetap berfungsi jika sebelumnya tersedia.
-* [ ] Heading ID tetap konsisten.
-
-## Hash Router
-
-* [ ] Hash Router tetap bekerja.
-* [ ] `/` tetap bekerja.
-* [ ] `/#/<document-slug>` tetap bekerja.
-* [ ] `/#/read/<document-slug>` tetap bekerja.
-* [ ] Heading anchor tidak dianggap sebagai document route.
-* [ ] Tidak ada perubahan routing yang tidak diperlukan.
-
-## Table of Contents
-
-* [ ] TOC tetap dapat melakukan scroll ke heading.
-* [ ] TOC tidak menyebabkan navigasi ke Home.
-* [ ] TOC tetap bekerja pada Developer Mode.
-* [ ] TOC tetap bekerja pada User Reading Mode.
-
-## User Reading Mode
-
-* [ ] Heading anchor tetap bekerja.
-* [ ] Tidak keluar dari User Reading Mode.
-* [ ] Tidak membuka dokumentasi lain.
-* [ ] Tidak mengubah route document secara tidak sengaja.
-
-## Regression
-
-* [ ] Markdown rendering tetap normal.
-* [ ] Code block tetap normal.
-* [ ] Syntax highlighting tetap normal.
-* [ ] Links tetap normal.
-* [ ] Images tetap normal.
-* [ ] Dark mode tetap normal.
-* [ ] Light mode tetap normal.
+* [ ] Code block menggunakan `Source Code Pro`.
+* [ ] Inline code tidak ikut berubah.
+* [ ] Syntax highlighting tetap berfungsi.
+* [ ] Copy code tetap berfungsi.
+* [ ] Language label tetap berfungsi.
+* [ ] Horizontal scrolling tetap berfungsi.
+* [ ] Light Mode tetap baik.
+* [ ] Dark Mode tetap baik.
+* [ ] Responsive behavior tidak berubah.
+* [ ] Existing code block background/styling tidak berubah.
+* [ ] Tidak ada dependency JavaScript baru.
+* [ ] Font memiliki monospace fallback.
 * [ ] Production build berhasil.
 * [ ] Tidak ada console error.
 
 ---
 
-# 16. Final Instruction
+# 20. Final Requirement
 
-Sebelum melakukan perubahan:
+Implementasikan perubahan dengan prinsip:
 
-1. Inspect `MarkdownRenderer` dan component terkait heading.
-2. Inspect bagaimana heading ID/slug dibuat.
-3. Inspect bagaimana heading link/icon saat ini dibuat.
-4. Inspect router Hash Router.
-5. Inspect Table of Contents implementation.
-6. Tentukan titik perbaikan paling kecil.
-7. Implementasikan fix tanpa mengubah architecture router secara besar-besaran.
-8. Test Developer Mode dan User Reading Mode.
-9. Test TOC dan heading anchor.
-10. Jalankan production build untuk memastikan tidak ada regression.
+```text
+Markdown
+   ↓
+Code Block
+   ↓
+Existing Renderer
+   ↓
+Existing Syntax Highlighting
+   ↓
+Existing Styling
+   ↓
+ONLY CHANGE FONT
+   ↓
+Source Code Pro
+```
 
-Prioritaskan solusi yang paling sederhana dan maintainable.
+Jangan melakukan redesign terhadap code block.
 
-**Jangan hanya menambahkan `/` ke href tanpa memahami konflik antara Markdown fragment dan Hash Router.**
+Tujuan improvement ini sederhana:
+
+> **Membuat source code pada documentation page menggunakan Source Code Pro agar lebih nyaman dan enak dibaca, tanpa mengubah behavior maupun desain code block yang sudah ada.**
