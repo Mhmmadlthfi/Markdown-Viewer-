@@ -4,7 +4,7 @@ import { Sidebar } from './Sidebar.jsx';
 import { ReadingProgress } from '../ui/ReadingProgress.jsx';
 import { BackToTop } from '../ui/BackToTop.jsx';
 
-export function PageLayout({ children, isDocView = false, headings = [] }) {
+export function PageLayout({ children, isDocView = false, mode = 'developer', headings = [] }) {
   const [isMobileTocOpen, setIsMobileTocOpen] = useState(false);
 
   return (
@@ -13,6 +13,7 @@ export function PageLayout({ children, isDocView = false, headings = [] }) {
 
       <Navbar
         isDocView={isDocView}
+        mode={mode}
         hasHeadings={headings && headings.length > 0}
         onToggleMobileToc={() => setIsMobileTocOpen((prev) => !prev)}
       />

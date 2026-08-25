@@ -1,7 +1,12 @@
 import React from 'react';
 import { navigateTo } from '../../utils/router.js';
 
-export function DocumentNavigation({ previous, next }) {
+export function DocumentNavigation({ previous, next, mode = 'developer' }) {
+  // In User Reading Mode, hide cross-document pagination completely
+  if (mode === 'reading') {
+    return null;
+  }
+
   if (!previous && !next) return null;
 
   const handleNav = (e, slug) => {

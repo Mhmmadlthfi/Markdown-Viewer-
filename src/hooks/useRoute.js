@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getCurrentSlug, navigateTo } from '../utils/router.js';
+import { getCurrentRoute, navigateTo } from '../utils/router.js';
 
 export function useRoute() {
-  const [slug, setSlug] = useState(() => getCurrentSlug());
+  const [route, setRoute] = useState(() => getCurrentRoute());
 
   useEffect(() => {
     const handleRouteChange = () => {
-      setSlug(getCurrentSlug());
+      setRoute(getCurrentRoute());
     };
 
     window.addEventListener('popstate', handleRouteChange);
@@ -20,14 +20,18 @@ export function useRoute() {
     };
   }, []);
 
-  const navigate = useCallback((targetSlug, replace = false) => {
-    navigateTo(targetSlug, replace);
-    setSlug(targetSlug.replace(/^#\/?/, '').replace(/^\/+|\/+$/g, ''));
+  const navigate = useCallback((target, replace = false) => {
+    navigateTo(target, replace);
+    setRoute(getCurrentRoute());
   }, []);
 
   return {
-    slug,
-    isHome: !slug,
+    route,
+    slug: route.slug,
+    mode: route.mode || 'developer',
+    type: route.type,
+    isHome: route.type === 'home',
+    isReadingMode: route.mode === 'reading',
     navigate
   };
 }

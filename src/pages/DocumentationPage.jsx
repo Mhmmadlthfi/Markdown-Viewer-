@@ -8,7 +8,7 @@ import { NotFound } from '../components/ui/NotFound.jsx';
 import { useDocument } from '../hooks/useDocument.js';
 import { navigateTo } from '../utils/router.js';
 
-export function DocumentationPage({ slug }) {
+export function DocumentationPage({ slug, mode = 'developer' }) {
   const {
     docMeta,
     html,
@@ -30,7 +30,7 @@ export function DocumentationPage({ slug }) {
 
   if (loading) {
     return (
-      <PageLayout isDocView={true} headings={[]}>
+      <PageLayout isDocView={true} mode={mode} headings={[]}>
         <LoadingSkeleton />
       </PageLayout>
     );
@@ -39,14 +39,14 @@ export function DocumentationPage({ slug }) {
   if (error) {
     if (error.type === 'NOT_FOUND') {
       return (
-        <PageLayout isDocView={false}>
+        <PageLayout isDocView={false} mode={mode}>
           <NotFound slug={slug} onBackHome={() => navigateTo('')} />
         </PageLayout>
       );
     }
 
     return (
-      <PageLayout isDocView={false}>
+      <PageLayout isDocView={false} mode={mode}>
         <div className="my-8 p-6 rounded-2xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 text-red-900 dark:text-red-300">
           <div className="flex items-start space-x-3">
             <svg className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -65,13 +65,15 @@ export function DocumentationPage({ slug }) {
                 >
                   Coba Muat Ulang
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('')}
-                  className="px-4 py-2 bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  Ke Daftar Dokumen
-                </button>
+                {mode !== 'reading' && (
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('')}
+                    className="px-4 py-2 bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Ke Daftar Dokumen
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -81,10 +83,10 @@ export function DocumentationPage({ slug }) {
   }
 
   return (
-    <PageLayout isDocView={true} headings={headings}>
+    <PageLayout isDocView={true} mode={mode} headings={headings}>
       <DocumentHeader document={docMeta} rawMarkdown={rawMarkdown} />
       <MarkdownRenderer html={html} />
-      <DocumentNavigation previous={prevDoc} next={nextDoc} />
+      <DocumentNavigation previous={prevDoc} next={nextDoc} mode={mode} />
     </PageLayout>
   );
 }

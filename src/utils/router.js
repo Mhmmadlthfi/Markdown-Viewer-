@@ -1,42 +1,85 @@
 /**
  * Client-Side Router Utility
- * Handles URL slug extraction, history management, and custom navigation events.
+ * Handles URL parsing for Developer Mode and User Reading Mode (#/read/:slug),
+ * history management, and custom navigation events.
  */
 
-export function getCurrentSlug() {
+export function getCurrentRoute() {
   const hash = window.location.hash.trim();
-  if (hash) {
-    if (hash.startsWith('#/')) {
-      const cleanHash = hash.replace(/^#\/?/, '').split('?')[0].split('#')[0];
-      return cleanHash;
-    }
+
+  // 1. Hash routing: e.g. #/read/slug or #/slug
+  if (hash.startsWith('#/')) {
+    const rawPath = hash.replace(/^#\/?/, '').split('?')[0].split('#')[0];
+    return parsePathToRoute(rawPath);
   }
 
+  // 2. Query param routing
   const urlParams = new URLSearchParams(window.location.search);
+  const readParam = urlParams.get('read');
+  if (readParam) {
+    return {
+      type: 'documentation',
+      mode: 'reading',
+      slug: readParam.replace(/^\/+|\/+$/g, '')
+    };
+  }
   const docParam = urlParams.get('doc');
   if (docParam) {
-    return docParam.replace(/^\/+|\/+$/g, '');
+    return {
+      type: 'documentation',
+      mode: 'developer',
+      slug: docParam.replace(/^\/+|\/+$/g, '')
+    };
   }
 
-  let pathname = window.location.pathname;
-  pathname = pathname.replace(/\/index\.html$/i, '');
+  // 3. Pathname routing
+  let pathname = window.location.pathname.replace(/\/index\.html$/i, '');
   const segments = pathname.split('/').filter(Boolean);
 
   if (segments.length === 0) {
-    return '';
+    return { type: 'home', mode: 'developer', slug: '' };
   }
 
-  const lastSegment = segments[segments.length - 1];
-  if (lastSegment === 'docs' && segments.length === 1) {
-    return '';
-  }
-
-  return lastSegment;
+  const rawPath = segments.join('/');
+  return parsePathToRoute(rawPath);
 }
 
-export function navigateTo(slug = '', replace = false) {
-  const targetSlug = slug.replace(/^#\/?/, '').replace(/^\/+|\/+$/g, '');
-  const newUrl = targetSlug ? `#/${targetSlug}` : window.location.pathname;
+function parsePathToRoute(path) {
+  const cleanPath = path.replace(/^\/+|\/+$/g, '');
+  if (!cleanPath || cleanPath === 'docs') {
+    return { type: 'home', mode: 'developer', slug: '' };
+  }
+
+  // User Reading Mode: /read/:slug or #/read/:slug
+  if (cleanPath.startsWith('read/')) {
+    const slug = cleanPath.substring(5).replace(/^\/+|\/+$/g, '');
+    return {
+      type: 'documentation',
+      mode: 'reading',
+      slug
+    };
+  }
+
+  // Normal Developer Mode: /:slug or #/:slug
+  const slug = cleanPath.replace(/^docs\//, '');
+  return {
+    type: 'documentation',
+    mode: 'developer',
+    slug
+  };
+}
+
+export function getCurrentSlug() {
+  return getCurrentRoute().slug;
+}
+
+export function navigateTo(target = '', replace = false) {
+  let newUrl = window.location.pathname;
+
+  if (target) {
+    const cleanTarget = target.replace(/^#\/?/, '').replace(/^\/+|\/+$/g, '');
+    newUrl = `#/${cleanTarget}`;
+  }
 
   if (replace) {
     window.history.replaceState(null, '', newUrl);
@@ -44,5 +87,5 @@ export function navigateTo(slug = '', replace = false) {
     window.history.pushState(null, '', newUrl);
   }
 
-  window.dispatchEvent(new CustomEvent('app:routechange', { detail: { slug: targetSlug } }));
+  window.dispatchEvent(new CustomEvent('app:routechange', { detail: getCurrentRoute() }));
 }

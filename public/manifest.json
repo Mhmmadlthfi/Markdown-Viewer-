@@ -8,9 +8,19 @@
       "title": "Panduan Lengkap & Penjelasan Codebase Project",
       "description": "Panduan ramah pemula yang menjelaskan perjalanan project, fitur utama, cara kerja sistem, struktur kode, dan langkah deployment.",
       "date": "25 Agustus 2026",
-      "version": "v3.0.0",
+      "version": "v3.1.0",
       "author": "Antigravity Pair Programmer",
       "category": "Guide"
+    },
+    {
+      "slug": "pembaruan-fitur-halaman-products",
+      "file": "./docs/pembaruan-fitur-halaman-products.md",
+      "title": "Pembaruan Fitur Halaman Products",
+      "description": "Dokumentasi penyesuaian antarmuka katalog produk, filter kategori instan, dan optimasi load data produk.",
+      "date": "25 Agustus 2026",
+      "version": "v2.5.0",
+      "author": "Product & UI Team",
+      "category": "Feature"
     },
     {
       "slug": "update-dashboard",

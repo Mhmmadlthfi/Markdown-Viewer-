@@ -12,8 +12,9 @@ Aplikasi web portal dokumentasi statis yang modern, elegan, dan ringan berbasis 
 - **Multi-Document Catalog & Dynamic Routing**:
   - Satu instalasi frontend dapat menangani banyak berkas Markdown sekaligus.
   - Setiap dokumen memiliki URL / slug unik (misal: `#/update-dashboard`, `#/update-login`, `#/update-payment`).
+  - **User Reading Mode (`#/read/:slug`)**: Mode fokus membaca untuk pengguna/klien yang menyembunyikan navigasi lintas dokumen (Semua Dokumen, Previous/Next) sehingga klien fokus membaca dokumen yang dibagikan.
   - **Documentation Hub (Beranda)**: Menampilkan katalog kartu seluruh dokumen lengkap dengan fitur penyaringan langsung (*live search*).
-  - **Previous / Next Navigation**: Kartu navigasi halaman sekuensial otomatis di bagian bawah dokumen.
+  - **Previous / Next Navigation**: Kartu navigasi halaman sekuensial otomatis di bagian bawah dokumen pada mode developer.
   - **Custom 404 Page**: Halaman informatif yang ramah jika slug dokumen tidak ditemukan.
 - **Rendering Markdown & Keamanan**:
   - Pipeline parsing aman: `Markdown → Marked.js → Highlight.js → DOMPurify Sanitization → React`.

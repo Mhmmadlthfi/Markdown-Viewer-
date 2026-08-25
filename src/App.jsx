@@ -6,7 +6,7 @@ import { getManifest } from './services/manifestService.js';
 import { navigateTo } from './utils/router.js';
 
 export function App() {
-  const { slug } = useRoute();
+  const { slug, mode, isHome } = useRoute();
   const [manifest, setManifest] = useState(null);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function App() {
       const href = link.getAttribute('href');
       if (!href) return;
 
-      // In-page heading anchors e.g. #ringkasan-perubahan are handled separately by scroll
+      // In-page heading anchors e.g. #ringkasan-perubahan are handled separately by smooth scroll
       if (href.startsWith('#/') || link.hasAttribute('data-nav-link')) {
         e.preventDefault();
         const targetSlug = link.getAttribute('data-slug') || href.replace(/^#\/?/, '').replace(/^\/+|\/+$/g, '');
@@ -36,9 +36,9 @@ export function App() {
     };
   }, []);
 
-  if (!slug) {
+  if (isHome) {
     return <HomePage documents={manifest?.documents || []} siteTitle={manifest?.siteTitle} />;
   }
 
-  return <DocumentationPage key={slug} slug={slug} />;
+  return <DocumentationPage key={`${mode}-${slug}`} slug={slug} mode={mode} />;
 }

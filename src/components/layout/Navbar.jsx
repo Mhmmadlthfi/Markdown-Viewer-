@@ -3,39 +3,55 @@ import { ThemeToggle } from '../ui/ThemeToggle.jsx';
 import { navigateTo } from '../../utils/router.js';
 import { docConfig } from '../../config.js';
 
-export function Navbar({ isDocView, onToggleMobileToc, hasHeadings }) {
+export function Navbar({ isDocView, mode = 'developer', onToggleMobileToc, hasHeadings }) {
+  const isReadingMode = mode === 'reading';
+
   const handleHomeClick = (e) => {
     e.preventDefault();
-    navigateTo('');
+    if (!isReadingMode) {
+      navigateTo('');
+    }
   };
+
+  const brandContent = (
+    <div className="flex items-center space-x-3">
+      <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md shadow-indigo-500/20 tracking-wider">
+        {docConfig.brand.logoText || 'DOCS'}
+      </div>
+      <div className="flex flex-col">
+        <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-white leading-tight">
+          {docConfig.brand.name || 'DocViewer'}
+        </span>
+        <span className="text-xs text-zinc-500 dark:text-zinc-400 font-normal leading-tight hidden sm:inline">
+          {docConfig.brand.tagline || 'Mini Markdown Renderer'}
+        </span>
+      </div>
+    </div>
+  );
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 dark:bg-[#0f1117]/80 border-b border-zinc-200/80 dark:border-zinc-800/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand Logo & Home Navigation */}
-        <a
-          href="#/"
-          onClick={handleHomeClick}
-          className="flex items-center space-x-3 group cursor-pointer"
-          aria-label="Go to Documentation Hub"
-        >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md shadow-indigo-500/20 tracking-wider group-hover:scale-105 transition-transform">
-            {docConfig.brand.logoText || 'DOCS'}
+        {/* Brand Logo / Home Navigation */}
+        {isReadingMode ? (
+          <div className="flex items-center space-x-3 select-none" aria-label="Documentation Header">
+            {brandContent}
           </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-white leading-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-              {docConfig.brand.name || 'DocViewer'}
-            </span>
-            <span className="text-xs text-zinc-500 dark:text-zinc-400 font-normal leading-tight hidden sm:inline">
-              {docConfig.brand.tagline || 'Mini Markdown Renderer'}
-            </span>
-          </div>
-        </a>
+        ) : (
+          <a
+            href="#/"
+            onClick={handleHomeClick}
+            className="flex items-center space-x-3 group cursor-pointer"
+            aria-label="Go to Documentation Hub"
+          >
+            {brandContent}
+          </a>
+        )}
 
         {/* Navbar Actions */}
         <div className="flex items-center space-x-2 sm:space-x-3">
-          {/* Back to All Docs Button (Visible when inside a document) */}
-          {isDocView && (
+          {/* Back to All Docs Button (Visible only in Developer Mode inside a document) */}
+          {isDocView && !isReadingMode && (
             <a
               href="#/"
               onClick={handleHomeClick}
