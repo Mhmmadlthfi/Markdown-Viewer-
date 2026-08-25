@@ -104,7 +104,6 @@ Unggah seluruh isi folder `dist/` ke penyedia hosting statis pilihan Anda sepert
 
 ---
 
-## 📄 Lisensi & Kredit
+## 📄 Author
 
 - **Author**: Muhammad Lutfi Wahid ([GitHub @Mhmmadlthfi](https://github.com/Mhmmadlthfi))
-- **Lisensi**: MIT License
