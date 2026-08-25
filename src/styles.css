@@ -129,7 +129,7 @@ html.dark .toc-scrollbar::-webkit-scrollbar-thumb:hover,
 
 /* Inline Code - Custom Soft Pink/Purple Style */
 .markdown-content code:not(pre code) {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   overflow-wrap: break-word;
   word-break: break-word;
   /* box-decoration-break: clone; */
