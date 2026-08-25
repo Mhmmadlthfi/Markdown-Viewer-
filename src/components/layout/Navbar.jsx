@@ -1,0 +1,73 @@
+import React from 'react';
+import { ThemeToggle } from '../ui/ThemeToggle.jsx';
+import { navigateTo } from '../../utils/router.js';
+import { docConfig } from '../../config.js';
+
+export function Navbar({ isDocView, onToggleMobileToc, hasHeadings }) {
+  const handleHomeClick = (e) => {
+    e.preventDefault();
+    navigateTo('');
+  };
+
+  return (
+    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 dark:bg-[#0f1117]/80 border-b border-zinc-200/80 dark:border-zinc-800/80 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        {/* Brand Logo & Home Navigation */}
+        <a
+          href="#/"
+          onClick={handleHomeClick}
+          className="flex items-center space-x-3 group cursor-pointer"
+          aria-label="Go to Documentation Hub"
+        >
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md shadow-indigo-500/20 tracking-wider group-hover:scale-105 transition-transform">
+            {docConfig.brand.logoText || 'DOCS'}
+          </div>
+          <div className="flex flex-col">
+            <span className="font-bold text-base tracking-tight text-zinc-900 dark:text-white leading-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              {docConfig.brand.name || 'DocViewer'}
+            </span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400 font-normal leading-tight hidden sm:inline">
+              {docConfig.brand.tagline || 'Mini Markdown Renderer'}
+            </span>
+          </div>
+        </a>
+
+        {/* Navbar Actions */}
+        <div className="flex items-center space-x-2 sm:space-x-3">
+          {/* Back to All Docs Button (Visible when inside a document) */}
+          {isDocView && (
+            <a
+              href="#/"
+              onClick={handleHomeClick}
+              className="px-3 py-1.5 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 transition-all flex items-center space-x-1.5 border border-zinc-200/60 dark:border-zinc-700/60 cursor-pointer"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              <span className="hidden sm:inline">Semua Dokumen</span>
+              <span className="sm:hidden">Semua</span>
+            </a>
+          )}
+
+          {/* Mobile TOC Button */}
+          {isDocView && hasHeadings && (
+            <button
+              type="button"
+              onClick={onToggleMobileToc}
+              className="lg:hidden p-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center space-x-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-800 cursor-pointer"
+              aria-label="Toggle Table of Contents"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+              </svg>
+              <span className="hidden sm:inline">Daftar Isi</span>
+            </button>
+          )}
+
+          {/* Theme Toggle */}
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+  );
+}

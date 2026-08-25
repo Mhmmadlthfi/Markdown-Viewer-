@@ -1,250 +1,1010 @@
-# Improvement Specification — Multi-Document Routing & External Assets
+# Migration Specification — Vanilla JS to React
 
 ## 1. Overview
 
-Project Markdown Renderer yang saat ini sudah selesai diimplementasikan akan dikembangkan lebih lanjut agar dapat digunakan sebagai **mini static documentation engine**.
+Migrate the existing Markdown Documentation Renderer from a Vanilla HTML/CSS/JavaScript architecture to React.js while preserving the existing visual design, functionality, routing behavior, Markdown rendering pipeline, and overall user experience.
 
-Versi awal berfokus pada:
+The project currently uses Vite and already works correctly.
 
-* Rendering satu file Markdown
-* Custom Markdown styling
-* Light/dark mode
-* Syntax highlighting
-* Table of Contents
-* Copy code
-* Responsive UI
-* Static build menggunakan Vite
+The purpose of this migration is NOT to redesign the application.
 
-Improvement ini bertujuan agar satu deployment dapat menangani **banyak file Markdown**, tanpa perlu melakukan build project setiap kali menambahkan atau mengubah satu dokumentasi.
+The primary goal is to improve:
 
-Selain itu, asset image dalam dokumentasi sebaiknya dapat menggunakan **external URL**, sehingga screenshot/gambar tidak harus disimpan di dalam project.
+- Code maintainability
+- Component organization
+- Separation of concerns
+- Readability
+- Reusability
+- State management
+- Navigation logic
+- Future extensibility
 
----
-
-# 2. Goals
-
-Improvement harus menghasilkan kemampuan berikut:
-
-1. Satu deployment dapat menampilkan banyak Markdown.
-2. Setiap dokumentasi memiliki URL/path sendiri.
-3. Tidak perlu membuat project terpisah untuk setiap dokumentasi.
-4. Tidak perlu rebuild frontend ketika hanya mengubah isi Markdown jika file Markdown dapat disajikan sebagai static asset secara terpisah.
-5. Markdown dapat menggunakan image URL eksternal.
-6. Existing custom styling dan seluruh fitur UI harus tetap bekerja.
-7. Tetap menjadi static application tanpa backend/database.
-8. Routing harus sederhana dan tidak membutuhkan framework frontend tambahan.
-9. Developer dapat menambahkan dokumentasi baru dengan workflow yang sederhana.
+The existing functionality should remain intact after migration.
 
 ---
 
-# 3. Target Architecture
+# 2. Main Goal
 
-Arsitektur yang diinginkan:
+Transform the current architecture:
 
 ```text
-                    Documentation Website
-                            │
-                            ▼
-                       index.html
-                            │
-                            ▼
-                     Simple Router
-                            │
-              ┌─────────────┼─────────────┐
-              ▼             ▼             ▼
-       /update-login   /dashboard     /payment
-              │             │             │
-              ▼             ▼             ▼
-       update-login.md dashboard.md payment.md
-              │             │             │
-              └─────────────┼─────────────┘
-                            ▼
-                   Markdown Renderer
-                            │
-                    Marked + DOMPurify
-                            │
-                            ▼
-                    Custom Markdown UI
+HTML
+CSS
+Vanilla JavaScript
+  │
+  ├── Router logic
+  ├── Navigation logic
+  ├── Markdown rendering
+  ├── Theme logic
+  ├── TOC logic
+  └── UI manipulation
+````
+
+into:
+
+```text
+React
+  │
+  ├── Components
+  ├── Hooks
+  ├── Router
+  ├── Markdown Renderer
+  ├── Theme
+  ├── Navigation
+  └── Documentation data
 ```
 
-Satu frontend renderer digunakan untuk seluruh dokumentasi.
+The application must remain a lightweight static frontend.
 
 ---
 
-# 4. Multi-Document Support
+# 3. Important Constraint
 
-## 4.1 Requirement
+Do NOT rewrite the application from scratch.
 
-Aplikasi tidak lagi mengasumsikan hanya terdapat satu file:
+First inspect the existing implementation and identify:
 
-```text
-documentation.md
-```
+* Existing features
+* Existing UI structure
+* Existing CSS
+* Existing Markdown rendering pipeline
+* Existing router behavior
+* Existing navigation behavior
+* Existing manifest structure
+* Existing theme implementation
+* Existing TOC implementation
+* Existing syntax highlighting
+* Existing security/sanitization logic
 
-Aplikasi harus dapat menangani:
+Then migrate these features into React components.
 
-```text
-docs/
-├── update-login.md
-├── update-dashboard.md
-├── update-payment.md
-└── update-august.md
-```
-
-Setiap file dapat diakses melalui URL berbeda.
-
-Contoh:
-
-```text
-/docs/update-login
-/docs/update-dashboard
-/docs/update-payment
-/docs/update-august
-```
+Existing behavior has priority over introducing new behavior.
 
 ---
 
-# 5. Client-Side Routing
+# 4. Technology Stack
 
-Tidak perlu menggunakan framework routing seperti:
+Use:
 
-* Vue Router
-* React Router
+* React
+* Vite
+* JavaScript or JSX
+* Existing CSS/Tailwind configuration
+* Existing Markdown parser
+* Existing syntax highlighting library
+* Existing DOM sanitization library
+* Existing icon library if already present
 
-Gunakan simple client-side routing berbasis:
+Do NOT introduce TypeScript unless explicitly necessary.
 
-```javascript
-window.location.pathname
-```
+Do NOT introduce a backend.
 
-Contoh:
+Do NOT introduce a database.
 
-```text
-/update-login
-```
+Do NOT introduce server-side rendering.
 
-harus diterjemahkan menjadi:
-
-```text
-/docs/update-login.md
-```
-
-Flow:
-
-```text
-Browser URL
-    ↓
-window.location.pathname
-    ↓
-extract slug
-    ↓
-resolve Markdown file
-    ↓
-fetch Markdown
-    ↓
-Marked
-    ↓
-DOMPurify
-    ↓
-render
-```
-
-Routing logic harus dipisahkan dari logic Markdown renderer.
+The application must remain a static frontend.
 
 ---
 
-# 6. Recommended Route Strategy
+# 5. Vite Production Build
 
-Gunakan slug yang bersih.
+The project must continue using Vite.
 
-Contoh:
+Development:
 
-```text
-/update-login
-/update-dashboard
-/update-payment
+```bash
+npm run dev
 ```
 
-Jangan menjadikan `.md` sebagai bagian URL public:
+Production:
 
-```text
-/update-login.md
+```bash
+npm run build
 ```
 
-URL public harus merepresentasikan halaman dokumentasi, bukan implementasi file.
+The production result must remain static assets:
+
+```text
+dist/
+├── index.html
+├── assets/
+│   ├── *.js
+│   └── *.css
+└── docs/
+  ├── *.md
+  └── manifest.json
+```
+
+React is a development/application framework and should not change the deployment model.
+
+The browser will ultimately receive generated HTML/CSS/JavaScript assets.
+
+Do NOT attempt to deploy the React source code directly.
 
 ---
 
-# 7. Document Manifest
+# 6. Recommended Project Structure
 
-Jangan melakukan hard-code mapping besar di router jika jumlah dokumentasi mulai bertambah.
+Refactor the project toward a structure similar to:
 
-Gunakan manifest sederhana.
+```text
+src/
+├── components/
+│   ├── layout/
+│   │   ├── Navbar.jsx
+│   │   ├── Sidebar.jsx
+│   │   └── PageLayout.jsx
+│   │
+│   ├── documentation/
+│   │   ├── MarkdownRenderer.jsx
+│   │   ├── TableOfContents.jsx
+│   │   ├── DocumentHeader.jsx
+│   │   ├── DocumentNavigation.jsx
+│   │   └── DocumentList.jsx
+│   │
+│   └── ui/
+│       ├── ThemeToggle.jsx
+│       ├── CopyButton.jsx
+│       ├── BackToTop.jsx
+│       └── NotFound.jsx
+│
+├── pages/
+│   ├── HomePage.jsx
+│   └── DocumentationPage.jsx
+│
+├── hooks/
+│   ├── useTheme.js
+│   └── useDocument.js
+│
+├── services/
+│   ├── documentService.js
+│   └── manifestService.js
+│
+├── utils/
+│   ├── router.js
+│   └── markdown.js
+│
+├── App.jsx
+├── main.jsx
+└── styles.css
+```
 
-Contoh:
+This is a guideline.
 
-```json
-{
-  "documents": [
-    {
-      "slug": "update-login",
-      "file": "update-login.md",
-      "title": "Update Login",
-      "date": "2026-08-20"
-    },
-    {
-      "slug": "update-dashboard",
-      "file": "update-dashboard.md",
-      "title": "Update Dashboard",
-      "date": "2026-08-25"
-    }
-  ]
+Do not create files merely for the sake of creating files.
+
+Keep the architecture simple where possible.
+
+---
+
+# 7. Component Philosophy
+
+Avoid creating a single huge component such as:
+
+```jsx
+<App />
+```
+
+containing hundreds of lines of JSX and logic.
+
+Instead, separate responsibilities.
+
+Example:
+
+```text
+App
+│
+├── Navbar
+│    └── ThemeToggle
+│
+└── PageLayout
+    │
+    ├── Sidebar / TOC
+    │
+    └── DocumentationPage
+          │
+          ├── DocumentHeader
+          ├── MarkdownRenderer
+          └── DocumentNavigation
+```
+
+Each component should have a clear responsibility.
+
+---
+
+# 8. App Component
+
+`App.jsx` should primarily determine which page should be rendered.
+
+Conceptually:
+
+```jsx
+function App() {
+  const route = getCurrentRoute();
+
+  if (route.type === 'home') {
+      return <HomePage />;
+  }
+
+  if (route.type === 'documentation') {
+      return <DocumentationPage slug={route.slug} />;
+  }
+
+  return <NotFound />;
 }
 ```
 
-Manifest dapat digunakan untuk:
-
-* resolve slug
-* title
-* date
-* metadata
-* daftar dokumentasi
-* future documentation index
+Do not put the complete documentation rendering logic inside `App.jsx`.
 
 ---
 
-# 8. Documentation Index
+# 9. Routing
 
-Tambahkan optional homepage:
+The existing custom routing behavior should be preserved.
 
-```text
-/
+A full routing framework is NOT required at this stage.
+
+Use a lightweight router abstraction.
+
+Example:
+
+```js
+getCurrentRoute()
 ```
 
-yang menampilkan daftar dokumentasi.
+should return something conceptually like:
 
-Contoh:
+```js
+{
+  type: 'documentation',
+  slug: 'update-dashboard'
+}
+```
+
+or:
+
+```js
+{
+  type: 'home'
+}
+```
+
+or:
+
+```js
+{
+  type: 'not-found'
+}
+```
+
+The router should not contain UI logic.
+
+Avoid:
+
+```js
+router.js
+  ├── create HTML
+  ├── modify DOM
+  ├── render buttons
+  └── manipulate document elements
+```
+
+Instead:
+
+```text
+Router
+  ↓
+Route information
+  ↓
+React
+  ↓
+Component rendering
+```
+
+This is one of the primary reasons for migrating to React.
+
+---
+
+# 10. Browser History
+
+Navigation should use the History API where appropriate:
+
+```js
+history.pushState()
+```
+
+and:
+
+```js
+window.addEventListener('popstate', ...)
+```
+
+React state should react to route changes.
+
+Avoid manually manipulating large portions of the DOM when navigating between documents.
+
+---
+
+# 11. Navigation Component
+
+The existing navigation logic should be migrated into React components.
+
+Instead of generating HTML inside JavaScript such as:
+
+```js
+element.innerHTML = `
+  <div>
+      ...
+  </div>
+`;
+```
+
+use JSX:
+
+```jsx
+function DocumentNavigation({ previous, next }) {
+  return (
+      <nav>
+          {previous && (
+              <Link ...>
+                  ...
+              </Link>
+          )}
+
+          {next && (
+              <Link ...>
+                  ...
+              </Link>
+          )}
+      </nav>
+  );
+}
+```
+
+This is an important migration requirement.
+
+Avoid large HTML template strings inside JavaScript.
+
+---
+
+# 12. Documentation Loading
+
+The application must continue loading Markdown files dynamically.
+
+Example:
+
+```text
+/update-dashboard
+      ↓
+manifest.json
+      ↓
+find slug
+      ↓
+/docs/update-dashboard.md
+      ↓
+fetch()
+      ↓
+MarkdownRenderer
+```
+
+Create a dedicated document service.
+
+Example:
+
+```js
+getDocumentBySlug(slug)
+```
+
+Responsibilities:
+
+* Load manifest
+* Find document metadata
+* Resolve Markdown file
+* Fetch Markdown content
+
+It should NOT manipulate the DOM.
+
+---
+
+# 13. React Documentation Page
+
+The documentation page should roughly follow:
+
+```jsx
+function DocumentationPage({ slug }) {
+  const { document, content, loading, error } = useDocument(slug);
+
+  if (loading) {
+      return <LoadingState />;
+  }
+
+  if (error) {
+      return <NotFound />;
+  }
+
+  return (
+      <PageLayout>
+          <DocumentHeader document={document} />
+
+          <MarkdownRenderer content={content} />
+
+          <DocumentNavigation document={document} />
+      </PageLayout>
+  );
+}
+```
+
+The exact implementation may differ.
+
+The important point is that React controls UI state and rendering.
+
+---
+
+# 14. useDocument Hook
+
+Create a reusable hook:
+
+```js
+useDocument(slug)
+```
+
+Responsibilities:
+
+* Fetch document metadata
+* Fetch Markdown content
+* Track loading state
+* Track error state
+* Handle route/document changes
+* Prevent stale state when switching documents
+
+Conceptual API:
+
+```js
+const {
+  document,
+  content,
+  loading,
+  error
+} = useDocument(slug);
+```
+
+Do not put document fetching directly inside many unrelated components.
+
+---
+
+# 15. Markdown Renderer
+
+Create:
+
+```text
+MarkdownRenderer.jsx
+```
+
+Its responsibility is:
+
+```text
+Markdown string
+    ↓
+Markdown parser
+    ↓
+HTML
+    ↓
+Sanitization
+    ↓
+React rendering
+```
+
+Preserve the existing Markdown parsing library.
+
+Preserve existing syntax highlighting.
+
+Preserve DOM sanitization.
+
+Do not remove the security layer.
+
+---
+
+# 16. Security
+
+The existing sanitization behavior must remain.
+
+Expected pipeline:
+
+```text
+Markdown
+  ↓
+Markdown Parser
+  ↓
+HTML
+  ↓
+DOMPurify
+  ↓
+React rendering
+```
+
+Do NOT directly inject unsanitized Markdown-generated HTML.
+
+Avoid:
+
+```jsx
+<div dangerouslySetInnerHTML={{ __html: rawHtml }} />
+```
+
+unless `rawHtml` has already passed through the existing sanitization process.
+
+---
+
+# 17. Markdown Features
+
+The migration must preserve support for:
+
+* Headings
+* Paragraphs
+* Bold
+* Italic
+* Inline code
+* Code blocks
+* Syntax highlighting
+* Lists
+* Ordered lists
+* Tables
+* Blockquotes
+* Links
+* Images
+* Horizontal rules
+* Existing custom Markdown extensions
+* Existing callout styles if implemented
+
+---
+
+# 18. External Images
+
+Markdown external image URLs must continue working.
+
+Example:
+
+```markdown
+![Dashboard](https://example.com/dashboard.webp)
+```
+
+Relative images must also continue working if currently supported.
+
+Do not hard-code image handling into the React component.
+
+The Markdown renderer should handle image output consistently.
+
+---
+
+# 19. Theme System
+
+Preserve existing:
+
+* Light mode
+* Dark mode
+* Theme persistence
+* Theme toggle
+
+Theme state should be managed through React.
+
+Recommended abstraction:
+
+```js
+useTheme()
+```
+
+Example:
+
+```jsx
+const {
+  theme,
+  toggleTheme
+} = useTheme();
+```
+
+The theme preference should continue using:
+
+```text
+localStorage
+```
+
+if that is how the existing implementation works.
+
+Do not introduce a large state-management library just for theme state.
+
+---
+
+# 20. Navbar
+
+The navbar should become a React component:
+
+```text
+Navbar
+├── Brand
+├── Navigation
+└── ThemeToggle
+```
+
+Do not generate navbar HTML dynamically through JavaScript strings.
+
+Use JSX.
+
+---
+
+# 21. Table of Contents
+
+The existing TOC functionality must be preserved.
+
+Recommended component:
+
+```jsx
+<TableOfContents />
+```
+
+The TOC may be generated from Markdown heading information.
+
+Responsibilities should be separated:
+
+```text
+Markdown
+  ↓
+Heading information
+  ↓
+TOC
+```
+
+Avoid manipulating the DOM manually to build the TOC if React state/rendering can handle it.
+
+---
+
+# 22. Copy Code Button
+
+Existing copy-code functionality must remain.
+
+The React implementation should use event handlers rather than manually attaching listeners to every button.
+
+Example:
+
+```jsx
+<button onClick={handleCopy}>
+  Copy
+</button>
+```
+
+Avoid:
+
+```js
+document.querySelectorAll(...)
+  .forEach(...)
+```
+
+where React event handling can replace it.
+
+---
+
+# 23. Back To Top
+
+Existing Back-to-Top functionality should remain.
+
+Prefer React event lifecycle:
+
+```js
+useEffect(() => {
+  ...
+}, []);
+```
+
+and proper cleanup:
+
+```js
+return () => {
+  ...
+};
+```
+
+Avoid leaving global event listeners attached indefinitely.
+
+---
+
+# 24. Reading Progress
+
+If the existing application contains reading progress functionality, migrate it into a React-friendly implementation.
+
+Possible component:
+
+```text
+ReadingProgress
+```
+
+It may listen to:
+
+```text
+scroll
+```
+
+but must properly clean up the event listener.
+
+---
+
+# 25. Loading State
+
+Add or preserve a clean loading state when Markdown is being fetched.
+
+Example:
+
+```text
+Loading documentation...
+```
+
+Prefer a subtle skeleton/spinner rather than leaving the page blank.
+
+---
+
+# 26. Error State
+
+Handle:
+
+* Manifest unavailable
+* Markdown unavailable
+* Invalid slug
+* Network error
+* Missing document
+
+Display a user-friendly error page.
+
+Do not expose raw JavaScript errors to users.
+
+---
+
+# 27. 404 Page
+
+Preserve the existing custom 404 behavior.
+
+Example:
+
+```text
+Documentation Not Found
+
+The documentation you're looking for doesn't exist.
+
+[Back to Documentation]
+```
+
+This should be a React component.
+
+---
+
+# 28. Document Metadata
+
+Preserve support for:
+
+```json
+{
+  "slug": "update-dashboard",
+  "file": "/docs/update-dashboard.md",
+  "title": "Update Dashboard",
+  "description": "Dashboard changes",
+  "date": "2026-08-25"
+}
+```
+
+React should use metadata to update:
+
+```html
+<title>
+```
+
+and other relevant document metadata.
+
+---
+
+# 29. Previous / Next Navigation
+
+Preserve previous/next navigation.
+
+Example:
+
+```text
+┌──────────────────────┐      ┌──────────────────────┐
+│ ← Previous           │      │ Next →              │
+│ Update Login         │      │ Payment Update      │
+└──────────────────────┘      └──────────────────────┘
+```
+
+This should be rendered by:
+
+```jsx
+<DocumentNavigation />
+```
+
+rather than generated using HTML strings.
+
+---
+
+# 30. Homepage
+
+Preserve the documentation index.
+
+Example:
 
 ```text
 Documentation
 
 Recent Updates
-────────────────────────────────────
 
 Update Dashboard
 25 August 2026
-Perubahan pada dashboard sistem.
 
 Update Login
 20 August 2026
-Perubahan workflow login.
 
 Payment Configuration
 15 August 2026
-Penyesuaian konfigurasi payment.
 ```
 
-Setiap item dapat diklik untuk menuju:
+Implement as:
+
+```jsx
+<DocumentList />
+```
+
+using manifest data.
+
+---
+
+# 31. State Management
+
+Do NOT introduce Redux, Zustand, MobX, or another global state management library unless there is a demonstrated need.
+
+The application is small enough that:
+
+* React state
+* React context where appropriate
+* Custom hooks
+
+should be sufficient.
+
+Examples:
+
+```text
+Theme → useTheme
+Document → useDocument
+Route → useRouter/useRoute
+Manifest → document service
+```
+
+Keep state local whenever possible.
+
+---
+
+# 32. CSS / Tailwind
+
+Preserve the existing visual design.
+
+If Tailwind is already configured, continue using Tailwind.
+
+Do not rewrite all existing styles unnecessarily.
+
+Existing custom Markdown styling must remain visually consistent.
+
+The migration is primarily an architectural migration, not a UI redesign.
+
+---
+
+# 33. Avoid Overengineering
+
+This is intentionally a small application.
+
+Do NOT introduce:
+
+* Redux
+* React Query
+* Next.js
+* React Router unless actually required
+* complex dependency injection
+* global event buses
+* unnecessary abstraction layers
+* backend API
+* database
+
+Every dependency must have a clear justification.
+
+---
+
+# 34. CDN Requirement
+
+Existing CDN-based libraries may remain if they are already part of the project.
+
+However, prefer npm packages for React ecosystem dependencies when appropriate.
+
+React itself should be installed through npm:
+
+```bash
+npm install react react-dom
+```
+
+Vite remains the build system.
+
+Existing third-party libraries should not be migrated unnecessarily if the current implementation already works.
+
+---
+
+# 35. Build Output
+
+After migration:
+
+```bash
+npm run build
+```
+
+must succeed.
+
+The result should be a static `dist/` directory.
+
+Example:
+
+```text
+dist/
+├── index.html
+├── assets/
+│   ├── index-xxxxx.js
+│   └── index-xxxxx.css
+└── docs/
+  ├── manifest.json
+  ├── update-login.md
+  └── update-dashboard.md
+```
+
+No Node.js server should be required to serve production.
+
+---
+
+# 36. Deployment Compatibility
+
+The application must remain compatible with:
+
+* Vercel
+* Netlify
+* Static web server
+* Existing public server
+
+No runtime Node.js server should be required.
+
+The production application must work as a static SPA.
+
+---
+
+# 37. SPA Fallback
+
+Because routes such as:
+
+```text
+/update-dashboard
+```
+
+are handled client-side, the deployment must preserve SPA fallback behavior.
+
+The following should resolve to the React application:
 
 ```text
 /update-dashboard
@@ -252,614 +1012,236 @@ Setiap item dapat diklik untuk menuju:
 /payment-configuration
 ```
 
-Homepage ini harus menggunakan data dari manifest.
-
----
-
-# 9. Markdown Loading
-
-Markdown harus di-load secara runtime.
-
-Contoh:
-
-```javascript
-fetch('/docs/update-dashboard.md')
-```
-
-Kemudian hasilnya diproses:
-
-```text
-Markdown file
-      ↓
-fetch()
-      ↓
-string
-      ↓
-Marked
-      ↓
-DOMPurify
-      ↓
-HTML
-      ↓
-Markdown content container
-```
-
-Jangan melakukan hard-code isi Markdown ke dalam JavaScript.
-
----
-
-# 10. Build Behavior
-
-Satu frontend tetap dibuild:
-
-```bash
-npm run build
-```
-
-menghasilkan:
-
-```text
-dist/
-├── index.html
-├── assets/
-└── docs/
-    ├── update-login.md
-    ├── update-dashboard.md
-    └── update-payment.md
-```
-
-Namun architecture harus mempertimbangkan bahwa Markdown merupakan **content asset**, bukan bagian dari source code renderer.
-
-Tujuannya agar perubahan content dapat dilakukan tanpa harus mengubah logic frontend.
-
-Jika environment deployment memungkinkan static Markdown files diperbarui secara independen, perubahan `.md` tidak perlu menyebabkan rebuild frontend.
-
----
-
-# 11. Important Deployment Consideration
-
-Karena URL seperti:
-
-```text
-/update-dashboard
-```
-
-bukan file fisik:
-
-```text
-update-dashboard.html
-```
-
-static hosting harus dikonfigurasi agar route tersebut melakukan fallback ke:
+The static host should serve:
 
 ```text
 index.html
 ```
 
-Flow:
+for unknown application routes.
 
-```text
-/update-dashboard
-       ↓
-Static server
-       ↓
-fallback
-       ↓
-index.html
-       ↓
-JavaScript membaca pathname
-       ↓
-load update-dashboard.md
-```
-
-Pastikan konfigurasi deployment sesuai dengan hosting yang digunakan.
+Do NOT break the existing deployment configuration.
 
 ---
 
-# 12. External Image Support
+# 38. Migration Strategy
 
-Markdown harus mendukung external image URL.
+Perform the migration incrementally.
 
-Contoh:
+Recommended order:
 
-```markdown
-![Dashboard](https://cdn.example.com/images/dashboard.webp)
+### Step 1
+
+Install React dependencies.
+
+### Step 2
+
+Create:
+
+```text
+main.jsx
+App.jsx
 ```
 
-Renderer harus menghasilkan image yang dapat ditampilkan langsung di browser.
+### Step 3
 
-Tidak perlu melakukan download atau copy image ke project.
+Move existing global layout into React.
+
+### Step 4
+
+Move navbar/theme into React.
+
+### Step 5
+
+Move routing logic.
+
+### Step 6
+
+Move document loading logic.
+
+### Step 7
+
+Move Markdown renderer.
+
+### Step 8
+
+Move TOC.
+
+### Step 9
+
+Move document navigation.
+
+### Step 10
+
+Move homepage/document list.
+
+### Step 11
+
+Remove obsolete Vanilla JS code.
+
+### Step 12
+
+Run production build and verify deployment.
 
 ---
 
-# 13. Image Storage Recommendation
+# 39. Important Migration Rule
 
-Untuk dokumentasi yang memiliki banyak screenshot, image sebaiknya dapat disimpan pada external storage/object storage/CDN.
+Do not leave two competing implementations active.
 
-Contoh:
+For example, avoid having:
 
 ```text
-Image Storage
-├── dashboard.webp
-├── login.webp
-├── payment.webp
-└── workflow.webp
+Old Vanilla Router
+      +
+React Router
 ```
 
-Markdown hanya menyimpan URL:
+or:
 
-```markdown
-![Dashboard](https://cdn.example.com/dashboard.webp)
+```text
+Old Vanilla Navigation
+      +
+React Navigation
 ```
 
-Keuntungan:
+After a feature has been migrated successfully, remove the obsolete implementation.
 
-* ukuran repository tetap kecil
-* ukuran deployment tetap kecil
-* image dapat digunakan oleh beberapa dokumentasi
-* update image tidak membutuhkan perubahan frontend
-* dokumentasi lebih mudah dikelola
-
-Google Drive dapat digunakan jika kebutuhan sangat sederhana, tetapi untuk production sebaiknya gunakan storage yang menyediakan stable public/direct asset URL.
-
-Contoh kategori storage yang dapat dipertimbangkan:
-
-* Cloudflare R2
-* Cloudinary
-* object storage lain
-* existing company asset server
+There should be one source of truth.
 
 ---
 
-# 14. Relative Image Support
+# 40. Verification Checklist
 
-Selain external image URL, tetap pertahankan dukungan terhadap relative image.
+After migration verify:
 
-Contoh:
+## Application
 
-```markdown
-![Dashboard](./images/dashboard.webp)
-```
+* [ ] Application starts with `npm run dev`
+* [ ] Production build succeeds
+* [ ] No console errors
+* [ ] No unnecessary network errors
 
-Keduanya harus bekerja:
+## Routing
 
-```markdown
-![External](https://cdn.example.com/external.webp)
+* [ ] `/` works
+* [ ] `/update-login` works
+* [ ] `/update-dashboard` works
+* [ ] Browser refresh on documentation route works
+* [ ] Back button works
+* [ ] Forward button works
+* [ ] Invalid route shows 404
 
-![Local](./images/local.webp)
-```
+## Markdown
 
----
+* [ ] Markdown renders correctly
+* [ ] Heading works
+* [ ] Code block works
+* [ ] Syntax highlighting works
+* [ ] Inline code works
+* [ ] Tables work
+* [ ] Lists work
+* [ ] Blockquotes work
+* [ ] Links work
+* [ ] Images work
+* [ ] External image URLs work
 
-# 15. Image Styling
+## UI
 
-Semua image Markdown tetap menggunakan existing custom styling.
+* [ ] Existing design preserved
+* [ ] Navbar works
+* [ ] Dark mode works
+* [ ] Light mode works
+* [ ] Theme persists after refresh
+* [ ] TOC works
+* [ ] Copy code works
+* [ ] Back-to-top works
+* [ ] Reading progress works if previously implemented
+* [ ] Previous/next navigation works
 
-Requirement:
+## Security
 
-* responsive
-* `max-width: 100%`
-* rounded corners
-* subtle border
-* optional shadow
-* tidak menyebabkan horizontal overflow
-* mempertahankan aspect ratio
+* [ ] DOMPurify remains active
+* [ ] Unsanitized HTML is never rendered
+* [ ] Existing security behavior is preserved
 
-Jika memungkinkan, tambahkan optional image preview/lightbox sebagai enhancement.
+## Deployment
 
----
-
-# 16. Existing Features Must Remain Compatible
-
-Improvement tidak boleh merusak fitur yang sudah ada.
-
-Fitur berikut harus tetap bekerja pada seluruh Markdown:
-
-* Heading styling
-* Inline code styling
-* Code block
-* Syntax highlighting
-* Blockquote
-* Callout
-* Table
-* List
-* Image
-* Links
-* Dark mode
-* Light mode
-* Table of Contents
-* Smooth scrolling
-* Copy code
-* Back-to-top
-* Reading progress
-* Reading time
-* Responsive layout
+* [ ] `npm run build` succeeds
+* [ ] `dist/` contains static assets
+* [ ] Application works on static hosting
+* [ ] SPA fallback works
 
 ---
 
-# 17. Dark Mode
+# 41. Final Architecture
 
-Dark/light mode harus tetap bersifat global terhadap seluruh halaman.
-
-Navigasi dari:
+The desired architecture is:
 
 ```text
-/update-login
+                  React Application
+                          │
+                          ▼
+                        App
+                          │
+                ┌─────────┴─────────┐
+                │                   │
+            HomePage         DocumentationPage
+                │                   │
+        DocumentList        ┌──────┴──────┐
+                            │             │
+                      DocumentHeader  MarkdownRenderer
+                            │             │
+                            │         Marked
+                            │             │
+                            │         DOMPurify
+                            │             │
+                            └──────┬──────┘
+                                    │
+                          DocumentNavigation
 ```
 
-ke:
+Supporting layer:
 
 ```text
-/update-dashboard
-```
-
-tidak boleh mereset theme preference.
-
-Gunakan `localStorage` yang sudah digunakan pada implementasi sebelumnya.
-
----
-
-# 18. Navigation Experience
-
-Navbar dapat ditingkatkan agar ketika terdapat banyak dokumentasi terdapat navigation yang jelas.
-
-Minimal:
-
-```text
-Documentation       ☀/☾
-```
-
-Homepage:
-
-```text
-Documentation
-```
-
-dan setiap dokumentasi memiliki cara mudah untuk kembali ke homepage.
-
-Contoh:
-
-```text
-← All Documentation
-```
-
----
-
-# 19. Previous / Next Navigation
-
-Sebagai enhancement, tambahkan navigation di bagian bawah dokumen:
-
-```text
-┌──────────────────────┐        ┌──────────────────────┐
-│ ← Previous           │        │ Next →              │
-│ Update Login         │        │ Payment Update      │
-└──────────────────────┘        └──────────────────────┘
-```
-
-Data dapat berasal dari manifest.
-
-Fitur ini membantu user membaca dokumentasi secara sequential.
-
----
-
-# 20. Documentation Metadata
-
-Manifest dapat menyimpan metadata:
-
-```json
-{
-  "slug": "update-dashboard",
-  "file": "update-dashboard.md",
-  "title": "Update Dashboard",
-  "description": "Perubahan dashboard pada sistem.",
-  "date": "2026-08-25",
-  "version": "1.4.0"
-}
-```
-
-Metadata dapat digunakan untuk:
-
-* document index
-* `<title>`
-* meta description
-* document header
-* previous/next navigation
-
----
-
-# 21. Dynamic Page Title
-
-Saat user membuka:
-
-```text
-/update-dashboard
-```
-
-browser title harus berubah menjadi:
-
-```text
-Update Dashboard — Documentation
-```
-
-bukan selalu:
-
-```text
-Documentation
-```
-
----
-
-# 22. 404 Documentation
-
-Jika user membuka:
-
-```text
-/document-yang-tidak-ada
-```
-
-jangan menampilkan error browser.
-
-Tampilkan custom 404 page:
-
-```text
-Documentation Not Found
-
-The documentation you're looking for doesn't exist.
-
-← Back to Documentation
-```
-
----
-
-# 23. Security
-
-Tetap gunakan DOMPurify setelah Markdown parsing.
-
-Flow harus tetap:
-
-```text
-Markdown
-   ↓
-Marked
-   ↓
-DOMPurify
-   ↓
-DOM
-```
-
-Jangan mengubah menjadi:
-
-```text
-Markdown
-   ↓
-Marked
-   ↓
-innerHTML
-```
-
-tanpa sanitization.
-
-External image tidak boleh digunakan sebagai jalur untuk menyisipkan arbitrary HTML/JavaScript.
-
----
-
-# 24. URL Encoding
-
-Router harus menangani slug secara aman.
-
-Prioritaskan slug sederhana:
-
-```text
-update-dashboard
-payment-configuration
-august-2026-update
-```
-
-Hindari karakter yang tidak diperlukan.
-
-Jika manifest berisi slug yang tidak valid, aplikasi harus menangani error dengan graceful fallback.
-
----
-
-# 25. Backward Compatibility
-
-Jika project sebelumnya hanya memiliki:
-
-```text
-documentation.md
-```
-
-jangan membuat implementasi lama rusak.
-
-Boleh mempertahankan:
-
-```text
-/docs/documentation.md
-```
-
-sebagai default document.
-
-Namun architecture baru harus memungkinkan migration ke:
-
-```text
-/docs/update-login.md
-/docs/update-dashboard.md
-```
-
-tanpa perubahan besar pada renderer.
-
----
-
-# 26. Recommended Project Structure
-
-Struktur dapat dikembangkan menjadi:
-
-```text
-markdown-renderer/
+React
 │
-├── public/
-│   ├── docs/
-│   │   ├── update-login.md
-│   │   ├── update-dashboard.md
-│   │   └── update-payment.md
-│   │
-│   └── manifest.json
+├── Components
+├── Hooks
+│    ├── useDocument
+│    ├── useTheme
+│    └── useRoute
 │
-├── src/
-│   ├── main.js
-│   ├── router.js
-│   ├── markdown.js
-│   ├── theme.js
-│   ├── toc.js
-│   ├── navigation.js
-│   └── styles.css
+├── Services
+│    ├── documentService
+│    └── manifestService
 │
-├── index.html
-├── package.json
-└── vite.config.js
+└── Utils
+    ├── router
+    └── markdown
 ```
 
 ---
 
-# 27. Developer Workflow
+# 42. Success Criteria
 
-Workflow yang diinginkan:
+The migration is successful when:
 
-### Membuat dokumentasi baru
+> The application behaves the same as the current implementation from the user's perspective, while the internal codebase becomes significantly easier to understand, maintain, extend, and debug.
 
-1. Buat file:
+The primary improvement should be architectural clarity.
 
-```text
-public/docs/update-dashboard.md
-```
+A developer should be able to answer:
 
-2. Tambahkan entry ke:
+* "Where is routing?" → router
+* "Where is document fetching?" → document service / useDocument
+* "Where is Markdown rendering?" → MarkdownRenderer
+* "Where is theme logic?" → useTheme
+* "Where is navigation?" → DocumentNavigation
+* "Where is the homepage?" → HomePage
+* "Where is the documentation page?" → DocumentationPage
+* "Where are reusable UI elements?" → components
 
-```text
-public/manifest.json
-```
+Avoid recreating the complexity of the existing Vanilla JS implementation inside React.
 
-3. Commit/publish perubahan.
-
-Jika deployment menggunakan static host yang otomatis melakukan build, build tetap dapat dilakukan oleh deployment pipeline.
-
-Namun tidak perlu membuat project baru.
-
----
-
-# 28. Example Manifest
-
-```json
-{
-  "documents": [
-    {
-      "slug": "update-dashboard",
-      "file": "/docs/update-dashboard.md",
-      "title": "Update Dashboard",
-      "description": "Perubahan dan penyesuaian dashboard.",
-      "date": "2026-08-25"
-    },
-    {
-      "slug": "update-login",
-      "file": "/docs/update-login.md",
-      "title": "Update Login",
-      "description": "Perubahan workflow login.",
-      "date": "2026-08-20"
-    }
-  ]
-}
-```
-
----
-
-# 29. Acceptance Criteria
-
-Improvement dianggap berhasil apabila:
-
-* [ ] Satu deployment dapat menampilkan lebih dari satu Markdown.
-* [ ] Setiap Markdown memiliki URL/slug sendiri.
-* [ ] Router dapat membaca pathname.
-* [ ] Router dapat resolve Markdown berdasarkan manifest.
-* [ ] Markdown dapat di-load menggunakan `fetch()`.
-* [ ] Existing Markdown renderer tetap digunakan.
-* [ ] DOMPurify tetap digunakan.
-* [ ] External image URL dapat dirender.
-* [ ] Relative/local image tetap dapat dirender.
-* [ ] Image responsive.
-* [ ] Dark mode tetap bekerja.
-* [ ] TOC tetap bekerja.
-* [ ] Copy code tetap bekerja.
-* [ ] Syntax highlighting tetap bekerja.
-* [ ] Document title dapat berubah berdasarkan document.
-* [ ] Dokumentasi yang tidak ditemukan menampilkan custom 404.
-* [ ] Homepage dapat menampilkan daftar dokumentasi.
-* [ ] Previous/next navigation dapat digunakan jika diaktifkan.
-* [ ] Tidak membutuhkan backend.
-* [ ] Tidak membutuhkan database.
-* [ ] Tidak membutuhkan framework frontend tambahan.
-* [ ] Production tetap berupa static files.
-
----
-
-# 30. Non-Goals
-
-Jangan mengimplementasikan:
-
-* CMS
-* Markdown editor
-* Database
-* Backend API
-* Authentication
-* User accounts
-* Server-side rendering
-* Vue/React hanya untuk routing
-* Documentation versioning kompleks
-* Full-text search backend
-* File upload system
-
-Project harus tetap lightweight.
-
----
-
-# 31. Final Architecture
-
-Target akhir:
-
-```text
-                         STATIC HOST
-                             │
-                             ▼
-                    ┌─────────────────┐
-                    │ Documentation UI│
-                    └────────┬────────┘
-                             │
-                        Simple Router
-                             │
-                 ┌───────────┼───────────┐
-                 ▼           ▼           ▼
-              doc A        doc B       doc C
-                 │           │           │
-                 └───────────┼───────────┘
-                             ▼
-                       Marked.js
-                             │
-                        DOMPurify
-                             │
-                             ▼
-                    Custom Styled HTML
-                             │
-                             ▼
-                     Browser Rendering
-                             │
-              ┌──────────────┴──────────────┐
-              ▼                             ▼
-        Local Markdown               External Images
-              │                             │
-          docs/*.md                   CDN/Object Storage
-```
-
-Tujuan akhir tetap:
-
-> **Satu Markdown Renderer, banyak dokumentasi, satu deployment.**
-
-Developer cukup menambahkan Markdown baru dan metadata-nya tanpa membuat project atau frontend baru.
+The migration should make the codebase **simpler than the current implementation**, not merely replace `.js` files with `.jsx` files.

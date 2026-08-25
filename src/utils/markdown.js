@@ -1,23 +1,17 @@
 /**
  * Markdown Processing & Rendering Engine
- * Integrates Marked.js, Highlight.js, and DOMPurify with custom extensions for:
- * - Callout alerts ([!NOTE], [!TIP], [!WARNING], [!IMPORTANT], [!CAUTION])
- * - Modern Code Blocks with language badge & copy button
- * - Slugified headings with anchor links
- * - Properly structured responsive tables
- * - Relative image path resolution
- * - Task lists
+ * Integrates Marked.js, Highlight.js, and DOMPurify with custom renderers.
  */
 
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/core';
 
-// Register only requested languages for optimal bundle size (PRD Section 8 & 50)
+// Register only requested languages for optimal bundle size
 import php from 'highlight.js/lib/languages/php';
 import javascript from 'highlight.js/lib/languages/javascript';
 import typescript from 'highlight.js/lib/languages/typescript';
-import xml from 'highlight.js/lib/languages/xml'; // handles HTML & XML
+import xml from 'highlight.js/lib/languages/xml';
 import css from 'highlight.js/lib/languages/css';
 import sql from 'highlight.js/lib/languages/sql';
 import json from 'highlight.js/lib/languages/json';
@@ -48,7 +42,6 @@ hljs.registerLanguage('yml', yaml);
 hljs.registerLanguage('markdown', markdown);
 hljs.registerLanguage('md', markdown);
 
-// Setup slug tracking to ensure unique heading IDs
 let headingSlugMap = {};
 
 export function resetHeadingSlugs() {
@@ -59,10 +52,10 @@ function slugify(text) {
   const base = text
     .toLowerCase()
     .trim()
-    .replace(/<[^>]*>/g, '') // remove HTML tags
-    .replace(/[^\w\s-]/g, '') // remove special characters
-    .replace(/[\s_-]+/g, '-') // collapse whitespace and underscores to hyphens
-    .replace(/^-+|-+$/g, ''); // remove leading/trailing hyphens
+    .replace(/<[^>]*>/g, '')
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 
   const slug = base || 'section';
   if (!headingSlugMap[slug]) {
@@ -74,49 +67,39 @@ function slugify(text) {
   }
 }
 
-// Map callout types to styling and icons
 const CALLOUT_TYPES = {
   NOTE: {
     title: 'Note',
-    color: 'blue',
     icon: `<svg class="w-5 h-5 text-blue-500 dark:text-blue-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
     borderClass: 'border-l-4 border-blue-500 bg-blue-50/60 dark:bg-blue-950/30 text-blue-900 dark:text-blue-200'
   },
   TIP: {
     title: 'Tip',
-    color: 'emerald',
     icon: `<svg class="w-5 h-5 text-emerald-500 dark:text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>`,
     borderClass: 'border-l-4 border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200'
   },
   WARNING: {
     title: 'Warning',
-    color: 'amber',
     icon: `<svg class="w-5 h-5 text-amber-500 dark:text-amber-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`,
     borderClass: 'border-l-4 border-amber-500 bg-amber-50/60 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200'
   },
   IMPORTANT: {
     title: 'Important',
-    color: 'purple',
     icon: `<svg class="w-5 h-5 text-purple-500 dark:text-purple-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
     borderClass: 'border-l-4 border-purple-500 bg-purple-50/60 dark:bg-purple-950/30 text-purple-900 dark:text-purple-200'
   },
   CAUTION: {
     title: 'Caution',
-    color: 'rose',
     icon: `<svg class="w-5 h-5 text-rose-500 dark:text-rose-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>`,
     borderClass: 'border-l-4 border-rose-500 bg-rose-50/60 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200'
   }
 };
 
-/**
- * Resolves relative asset URLs in markdown (e.g. ./images/pic.png -> ./docs/images/pic.png)
- */
 export function resolveImagePath(href, markdownFilePath = './docs/documentation.md') {
   if (!href) return '';
   if (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('data:') || href.startsWith('//')) {
     return href;
   }
-  
   if (href.startsWith('/')) {
     return href;
   }
@@ -130,7 +113,6 @@ export function resolveImagePath(href, markdownFilePath = './docs/documentation.
     relativeHref = relativeHref.substring(2);
   }
 
-  // If baseDir is "./docs/" and relativeHref is "docs/images/...", prevent duplicate docs/
   if (baseDir.endsWith('/docs/') && relativeHref.startsWith('docs/')) {
     return `./${relativeHref}`;
   }
@@ -138,10 +120,7 @@ export function resolveImagePath(href, markdownFilePath = './docs/documentation.
   return `${baseDir}${relativeHref}`;
 }
 
-/**
- * Configure Marked instance with custom renderers
- */
-export function createMarkdownRenderer(currentMarkdownPath = './docs/documentation.md') {
+export function createMarkdownRenderer(currentMarkdownPath = './docs/documentation.md', collectedHeadings = []) {
   const markedInstance = new Marked();
 
   markedInstance.use({
@@ -149,6 +128,15 @@ export function createMarkdownRenderer(currentMarkdownPath = './docs/documentati
       heading({ tokens, depth }) {
         const text = this.parser.parseInline(tokens);
         const slug = slugify(text);
+
+        // Collect heading info for React TableOfContents
+        if (depth >= 2 && depth <= 4) {
+          collectedHeadings.push({
+            id: slug,
+            text: text.replace(/<[^>]*>/g, '').trim(),
+            level: depth
+          });
+        }
 
         return `
           <h${depth} id="${slug}" class="group heading-anchor relative flex items-center scroll-mt-24">
@@ -187,7 +175,7 @@ export function createMarkdownRenderer(currentMarkdownPath = './docs/documentati
                 <span class="w-2.5 h-2.5 rounded-full bg-green-500/80 inline-block"></span>
                 <span class="ml-2 font-semibold text-zinc-300">${displayLang}</span>
               </div>
-              <button class="copy-code-btn flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50" aria-label="Copy code to clipboard">
+              <button type="button" class="copy-code-btn flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer" aria-label="Copy code to clipboard">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                 </svg>
@@ -201,8 +189,6 @@ export function createMarkdownRenderer(currentMarkdownPath = './docs/documentati
 
       blockquote({ tokens }) {
         const rawContent = this.parser.parse(tokens);
-        
-        // Match callout syntax e.g. [!NOTE], [!WARNING], etc.
         const match = rawContent.match(/^<p>\s*\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\](?:\s*<br\s*\/?>)?\s*([\s\S]*?)<\/p>([\s\S]*)$/i);
 
         if (match) {
@@ -225,7 +211,6 @@ export function createMarkdownRenderer(currentMarkdownPath = './docs/documentati
           `;
         }
 
-        // Standard blockquote
         return `
           <blockquote class="my-6 pl-4 py-2 border-l-4 border-indigo-500 bg-zinc-50 dark:bg-zinc-900/60 rounded-r-lg text-zinc-700 dark:text-zinc-300 italic">
             ${rawContent}
@@ -311,6 +296,7 @@ export function createMarkdownRenderer(currentMarkdownPath = './docs/documentati
 }
 
 function escapeHtml(str) {
+  if (!str) return '';
   return str
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -319,9 +305,6 @@ function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
-/**
- * Sanitize rendered HTML using DOMPurify with safe tags & attributes allowed
- */
 export function sanitizeHtml(html) {
   return DOMPurify.sanitize(html, {
     ADD_TAGS: ['svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon'],
@@ -331,26 +314,4 @@ export function sanitizeHtml(html) {
       'd', 'cx', 'cy', 'r', 'x', 'y', 'width', 'height', 'rx', 'ry', 'onclick', 'style', 'align'
     ]
   });
-}
-
-/**
- * Fetch and render markdown from path
- */
-export async function loadAndRenderMarkdown(filePath) {
-  resetHeadingSlugs();
-
-  const response = await fetch(filePath);
-  if (!response.ok) {
-    throw new Error(`HTTP error ${response.status}: Unable to load markdown at ${filePath}`);
-  }
-
-  const rawMarkdown = await response.text();
-  const markedRenderer = createMarkdownRenderer(filePath);
-  const rawHtml = markedRenderer.parse(rawMarkdown);
-  const cleanHtml = sanitizeHtml(rawHtml);
-
-  return {
-    rawMarkdown,
-    html: cleanHtml
-  };
 }

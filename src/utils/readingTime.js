@@ -7,7 +7,6 @@ export function calculateReadingTime(text) {
     return { words: 0, minutes: 1, text: '1 min read' };
   }
 
-  // Strip code blocks and markdown syntax for word count estimation
   const cleanText = text
     .replace(/```[\s\S]*?```/g, '')
     .replace(/`.*?`/g, '')
