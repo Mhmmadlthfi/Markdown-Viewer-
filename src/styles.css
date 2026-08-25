@@ -34,7 +34,7 @@
   animation: fadeIn 0.25s ease-out forwards;
 }
 
-/* Custom Scrollbar */
+/* Custom Scrollbar (Global) */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -46,6 +46,52 @@
 
 ::-webkit-scrollbar-thumb {
   @apply bg-zinc-300 dark:bg-zinc-700/80 rounded-full hover:bg-zinc-400 dark:hover:bg-zinc-600;
+}
+
+/* ==========================================================================
+   TABLE OF CONTENTS CUSTOM SCROLLBAR
+   ========================================================================== */
+
+.toc-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 212, 216, 0.7) transparent;
+}
+
+html.dark .toc-scrollbar,
+.dark .toc-scrollbar {
+  scrollbar-color: rgba(82, 82, 91, 0.6) transparent;
+}
+
+.toc-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.toc-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.toc-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(212, 212, 216, 0.65);
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+
+.toc-scrollbar:hover::-webkit-scrollbar-thumb,
+.toc-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(161, 161, 170, 0.85);
+}
+
+html.dark .toc-scrollbar::-webkit-scrollbar-thumb,
+.dark .toc-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(82, 82, 91, 0.55);
+}
+
+html.dark .toc-scrollbar:hover::-webkit-scrollbar-thumb,
+html.dark .toc-scrollbar::-webkit-scrollbar-thumb:hover,
+.dark .toc-scrollbar:hover::-webkit-scrollbar-thumb,
+.dark .toc-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(113, 113, 122, 0.8);
 }
 
 /* ==========================================================================

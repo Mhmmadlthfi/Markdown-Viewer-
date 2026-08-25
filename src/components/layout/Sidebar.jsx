@@ -8,7 +8,7 @@ export function Sidebar({ headings = [], isMobileOpen, onCloseMobile }) {
     <>
       {/* Desktop Sticky Sidebar */}
       <aside className="hidden lg:block w-64 flex-shrink-0">
-        <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 pb-8">
+        <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 pb-8 toc-scrollbar">
           <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-200 mb-4 select-none">
             <svg className="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h7" />
@@ -50,7 +50,7 @@ export function Sidebar({ headings = [], isMobileOpen, onCloseMobile }) {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto pr-1 toc-scrollbar">
               <TableOfContents headings={headings} onItemClick={onCloseMobile} isMobile={true} />
             </div>
           </div>
